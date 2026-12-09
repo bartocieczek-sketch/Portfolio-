@@ -879,27 +879,32 @@ html.is-preloading { overflow: hidden; }
   color: var(--text-primary);
 }
 .preload__name {
-  font: 400 clamp(28px, 3vw, 50px) / 1.1 'Emeritus Display', var(--font-head);
-  letter-spacing: 0.005em;
+  font: 500 clamp(28px, 3.1vw, 52px) / 1.1 var(--font-head);
+  letter-spacing: -0.04em;
   white-space: nowrap;
 }
-/* each letter: a hidden copy for the layout, and three bands on top of it */
+/* each letter rises out of its own mask */
 .preload__ch {
-  position: relative;
   display: inline-block;
+  /* a mask that keeps the letter on its baseline (overflow would not) */
+  clip-path: inset(-0.06em -0.3em -0.2em -0.3em);
 }
-.preload__base {
-  visibility: hidden;
+/* the first letter of each word, in the blackletter */
+.preload__ch--cap {
+  font-family: 'Emeritus Display', var(--font-head);
+  font-weight: 400;
+  font-size: 1.12em;
+  letter-spacing: 0;
+  margin-right: 0.03em;
 }
-.preload__band {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  will-change: transform, opacity, filter;
+.preload__in {
+  display: inline-block;
+  transform: translateY(105%);
+  will-change: transform;
 }
 .preload__sp {
   display: inline-block;
-  width: 0.26em;
+  width: 0.24em;
 }
 .preload__mark {
   display: block;

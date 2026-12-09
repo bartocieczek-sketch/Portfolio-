@@ -83,12 +83,12 @@ const LAPS = 3;
   </div>
 </div>
 <script is:inline>
-  // Preloader: Bart Ocieczek in the monogram's blackletter, letter by letter.
-  // Each letter is cut into three bands that drift in from different sides,
-  // out of a soft blur, and settle into one; after a beat they sink away, a
-  // letter at a time, as the column streams in. One timeline per band, so a
-  // busy main thread can never skip a beat. (The empty mark span is only the
-  // clock the rest of the page reads.)
+  // Preloader: Bart Ocieczek, letter by letter. Each letter rises out of its
+  // own mask, 35ms after the one before; after a beat they slide on up out of
+  // their masks, a letter at a time, as the column streams in. The first
+  // letter of each word is in the monogram's blackletter. One timeline per
+  // letter, so a busy main thread can never skip a beat. (The empty mark span
+  // is only the clock the rest of the page reads.)
   (function () {
     var root = document.documentElement;
     var el = document.querySelector('[data-preload]');
@@ -99,38 +99,31 @@ const LAPS = 3;
       return;
     }
     var mark = el.querySelector('[data-preload-mark]');
-    // cut every letter into three bands (a hidden copy keeps the layout)
+    // every letter in its own mask; the first of each word in the blackletter
     var nameEl = el.querySelector('[data-preload-name]');
-    var bands = [];
+    var letters = [];
     if (nameEl) {
       var text = nameEl.textContent || '';
       nameEl.textContent = '';
-      var CUT = ['inset(-40% -40% 64% -40%)', 'inset(36% -40% 32% -40%)', 'inset(68% -40% -40% -40%)'];
-      var n = 0;
+      var first = true;
       for (var ci = 0; ci < text.length; ci++) {
         var ch = text[ci];
         if (ch === ' ') {
           var sp = document.createElement('span');
           sp.className = 'preload__sp';
           nameEl.appendChild(sp);
+          first = true;
           continue;
         }
         var box = document.createElement('span');
-        box.className = 'preload__ch';
-        var base = document.createElement('span');
-        base.className = 'preload__base';
-        base.textContent = ch;
-        box.appendChild(base);
-        for (var k = 0; k < 3; k++) {
-          var b = document.createElement('span');
-          b.className = 'preload__band';
-          b.textContent = ch;
-          b.style.clipPath = CUT[k];
-          box.appendChild(b);
-          bands.push({ node: b, i: n, k: k });
-        }
+        box.className = first ? 'preload__ch preload__ch--cap' : 'preload__ch';
+        var inner = document.createElement('span');
+        inner.className = 'preload__in';
+        inner.textContent = ch;
+        box.appendChild(inner);
         nameEl.appendChild(box);
-        n++;
+        letters.push(inner);
+        first = false;
       }
     }
     var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -140,7 +133,7 @@ const LAPS = 3;
     var FALL = 'cubic-bezier(0.7, 0, 0.84, 0)';
     var down = 'translateY(-115%)', mid = 'none', up = 'translateY(115%)';
     var L = 150;
-    var LEAVE = L + 2050;
+    var LEAVE = L + 1900;
     var T = L + 2850;
     var track = function (node, steps) {
       return node.animate(
@@ -177,23 +170,20 @@ const LAPS = 3;
       ]);
       // the 3D side reads this timeline to spin away in step with the fall
       window.__preloadMark = { anim: a, leave: LEAVE, out: 520 };
-      // the bands: top from above, middle from the right, bottom from below,
-      // each out of a blur; letters 55ms apart, bands 80ms apart
-      var FROM = still
-        ? ['none', 'none', 'none']
-        : ['translate(-0.05em, -0.42em)', 'translate(0.16em, 0.06em)', 'translate(-0.04em, 0.46em)'];
-      var BLUR = still ? 'blur(0px)' : 'blur(8px)';
-      var SINK = still ? 'none' : 'translateY(0.34em)';
-      bands.forEach(function (b) {
-        var t0 = L + b.i * 55 + b.k * 80;
-        var t1 = LEAVE + b.i * 20 + b.k * 40;
-        track(b.node, [
-          [0, { opacity: 0, transform: FROM[b.k], filter: BLUR }],
-          [t0, { opacity: 0, transform: FROM[b.k], filter: BLUR }, IN],
-          [t0 + 1000, { opacity: 1, transform: 'none', filter: 'blur(0px)' }],
-          [t1, { opacity: 1, transform: 'none', filter: 'blur(0px)' }, 'cubic-bezier(0.55, 0, 0.75, 0.2)'],
-          [Math.min(T, t1 + 460), { opacity: 0, transform: SINK, filter: still ? 'blur(0px)' : 'blur(5px)' }],
-          [T, { opacity: 0, transform: SINK, filter: still ? 'blur(0px)' : 'blur(5px)' }],
+      // in: from below its mask, strong ease-out (900ms, 35ms apart);
+      // out: on up and away, ease-in-out (600ms, 20ms apart)
+      var BELOW = still ? 'none' : 'translateY(105%)';
+      var ABOVE = still ? 'none' : 'translateY(-105%)';
+      letters.forEach(function (node, i) {
+        var t0 = L + i * 35;
+        var t1 = LEAVE + i * 20;
+        track(node, [
+          [0, { opacity: still ? 0 : 1, transform: BELOW }],
+          [t0, { opacity: still ? 0 : 1, transform: BELOW }, OUT],
+          [t0 + (still ? 300 : 900), { opacity: 1, transform: 'none' }],
+          [t1, { opacity: 1, transform: 'none' }, SWAP],
+          [Math.min(T, t1 + 600), { opacity: still ? 0 : 1, transform: ABOVE }],
+          [T, { opacity: still ? 0 : 1, transform: ABOVE }],
         ]);
       });
       // the column starts falling as the words leave (read off the timeline)
