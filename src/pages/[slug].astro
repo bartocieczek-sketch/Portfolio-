@@ -130,6 +130,7 @@ const description = stegaClean(lead?.children?.map((c: { text: string }) => c.te
 ---
 
 <Base title={`${stegaClean(project.title)} – ${settings?.name ?? 'Bart Ocieczek'}`} description={description} image={project.cover}>
+  <link slot="head" rel="preload" as="font" type="font/woff2" href="/fonts/EmeritusDisplay.woff2" crossorigin />
   <main class="case">
     <!-- Home, still there underneath: the column as it was left (its
          neighbours black and white, the hairline; the middle slot is empty,
@@ -190,7 +191,7 @@ const description = stegaClean(lead?.children?.map((c: { text: string }) => c.te
       <aside class="case__panel is-out" data-panel aria-label="About the project">
         <div class="case__panel-in">
           <div class="case__panel-top">
-            <h1 class="case__title">{project.title}</h1>
+            <h1 class="case__title"><span class="case__cap">{project.title.slice(0, 1)}</span>{project.title.slice(1)}</h1>
             {intro.length > 0 && (
               <div class="case__intro">
                 <PortableText value={intro} />
@@ -464,6 +465,14 @@ const description = stegaClean(lead?.children?.map((c: { text: string }) => c.te
     letter-spacing: -0.035em;
     color: var(--text-primary);
     margin-bottom: 6px;
+  }
+  /* the first letter in the blackletter of the monogram */
+  .case__cap {
+    font-family: 'Emeritus Display', var(--font-head);
+    font-weight: 400;
+    font-size: 1.12em;
+    letter-spacing: 0;
+    margin-right: 0.03em;
   }
   .case__intro {
     display: flex;

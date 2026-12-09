@@ -21,3 +21,11 @@
   font-weight: 700;
   font-display: swap;
 }
+
+/* Emeritus Display (trial), the blackletter for the About me hero title */
+@font-face {
+  font-family: 'Emeritus Display';
+  src: url('/fonts/EmeritusDisplay.woff2') format('woff2');
+  font-weight: 400;
+  font-display: block;
+}
