@@ -900,10 +900,17 @@ html.is-preloading { overflow: hidden; }
   transform: translateY(-115%);
   will-change: transform;
 }
+.preload__cap {
+  font-family: 'Emeritus Display', var(--font-head);
+  font-weight: 400;
+  font-size: 1.12em;
+  letter-spacing: 0;
+  margin-right: 0.03em;
+}
 .preload__mark {
   display: block;
-  width: 88px;
-  height: 88px;
+  width: 0;
+  height: 1px;
   opacity: 0;
   will-change: transform, opacity;
 }

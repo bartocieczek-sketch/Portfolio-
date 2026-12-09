@@ -130,7 +130,6 @@ const description = stegaClean(lead?.children?.map((c: { text: string }) => c.te
 ---
 
 <Base title={`${stegaClean(project.title)} – ${settings?.name ?? 'Bart Ocieczek'}`} description={description} image={project.cover}>
-  <link slot="head" rel="preload" as="font" type="font/woff2" href="/fonts/EmeritusDisplay.woff2" crossorigin />
   <main class="case">
     <!-- Home, still there underneath: the column as it was left (its
          neighbours black and white, the hairline; the middle slot is empty,

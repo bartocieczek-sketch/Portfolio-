@@ -57,7 +57,8 @@ const LAPS = 3;
   import glyphs from '../lib/monogram-b.json';
   const preloading = document.documentElement.classList.contains('is-preloading');
   const markEl = document.querySelector<HTMLCanvasElement>('[data-preload-mark]');
-  if (preloading && markEl) {
+  // (the preloader no longer shows the B: its slot is a plain spacer)
+  if (preloading && markEl && markEl instanceof HTMLCanvasElement) {
     if (hasGPU()) import('../lib/preload-mark').then((m) => m.mountPreloadMark());
     else {
       // no GPU: a flat B in the canvas's place
@@ -77,9 +78,9 @@ const LAPS = 3;
 
 <div class="preload" aria-hidden="true" data-preload>
   <div class="preload__lock">
-    <span class="preload__side preload__side--l"><span class="preload__w">Bart</span><span class="preload__w">Digital Designer</span></span>
-    <canvas class="preload__mark" data-preload-mark></canvas>
-    <span class="preload__side preload__side--r"><span class="preload__w">Ocieczek</span><span class="preload__w">Developer</span></span>
+    <span class="preload__side preload__side--l"><span class="preload__w"><span class="preload__cap">B</span>art</span><span class="preload__w">Digital Designer</span></span>
+    <span class="preload__mark" data-preload-mark></span>
+    <span class="preload__side preload__side--r"><span class="preload__w"><span class="preload__cap">O</span>cieczek</span><span class="preload__w">Developer</span></span>
   </div>
 </div>
 <script is:inline>
@@ -174,14 +175,14 @@ const LAPS = 3;
     };
     // wait for the 3D to be drawn (it signals) and for Neue Montreal (so the
     // words never show in a stand-in face), but never hold the page long
-    var markOk = false;
+    var markOk = !(mark instanceof HTMLCanvasElement);
     var fontOk = !(document.fonts && document.fonts.load);
     var go = function () {
       if (markOk && fontOk) start();
     };
     window.addEventListener('preload:mark-ready', function () { markOk = true; go(); }, { once: true });
     if (!fontOk)
-      document.fonts.load('500 18px "PP Neue Montreal"').then(function () { fontOk = true; go(); }, function () { fontOk = true; go(); });
+      Promise.all([document.fonts.load('500 18px "PP Neue Montreal"'), document.fonts.load('400 18px "Emeritus Display"')]).then(function () { fontOk = true; go(); }, function () { fontOk = true; go(); });
     setTimeout(start, 1400);
   })();
 </script>
