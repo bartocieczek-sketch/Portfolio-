@@ -15,7 +15,7 @@
 
   /* Neue Montreal everywhere (see src/styles/fonts.css); Inter until the
      licensed files are in /public/fonts or the font is installed locally. */
-  --font-nm: 'PP Neue Montreal', 'Neue Montreal', 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  --font-nm: 'Aeonik Pro', 'PP Neue Montreal', 'Neue Montreal', 'Inter', 'Helvetica Neue', Arial, sans-serif;
   --font-display: var(--font-nm);
   --font-compact: var(--font-nm);
   --font-head: var(--font-nm);
