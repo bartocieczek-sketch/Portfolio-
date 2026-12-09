@@ -875,37 +875,31 @@ html.is-preloading { overflow: hidden; }
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 0.13em;
   width: 100%;
-  font: 500 clamp(32px, 3.6vw, 60px) / 1.2 var(--font-head);
-  letter-spacing: -0.04em;
   color: var(--text-primary);
 }
-.preload__side {
-  display: grid;
-  overflow: hidden;
-  /* room for the blackletter capital's swashes inside the mask */
-  padding: 0.06em 0.08em 0.14em;
-  margin: -0.06em -0.08em -0.14em;
-}
-.preload__side--l {
-  justify-items: end;
-}
-.preload__side--r {
-  justify-items: start;
-}
-.preload__w {
-  grid-area: 1 / 1;
+.preload__name {
+  font: 400 clamp(28px, 3vw, 50px) / 1.1 'Emeritus Display', var(--font-head);
+  letter-spacing: 0.005em;
   white-space: nowrap;
-  transform: translateY(-115%);
-  will-change: transform;
 }
-.preload__cap {
-  font-family: 'Emeritus Display', var(--font-head);
-  font-weight: 400;
-  font-size: 1.12em;
-  letter-spacing: 0;
-  margin-right: 0.03em;
+/* each letter: a hidden copy for the layout, and three bands on top of it */
+.preload__ch {
+  position: relative;
+  display: inline-block;
+}
+.preload__base {
+  visibility: hidden;
+}
+.preload__band {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  will-change: transform, opacity, filter;
+}
+.preload__sp {
+  display: inline-block;
+  width: 0.26em;
 }
 .preload__mark {
   display: block;

@@ -78,18 +78,17 @@ const LAPS = 3;
 
 <div class="preload" aria-hidden="true" data-preload>
   <div class="preload__lock">
-    <span class="preload__side preload__side--l"><span class="preload__w"><span class="preload__cap">B</span>art</span></span>
+    <span class="preload__name" data-preload-name>Bart Ocieczek</span>
     <span class="preload__mark" data-preload-mark></span>
-    <span class="preload__side preload__side--r"><span class="preload__w"><span class="preload__cap">O</span>cieczek</span></span>
   </div>
 </div>
 <script is:inline>
-  // Preloader: the chrome B lands in the middle (its 3D side turns it to face
-  // you); then, word by word as in the first preloader, Bart drops in to its
-  // left and Ocieczek to its right, they fall on down while Designer and
-  // Developer drop into their places, and those fall away with the B as the
-  // column streams in. One timeline per element, so a busy main thread can
-  // never skip a beat.
+  // Preloader: Bart Ocieczek in the monogram's blackletter, letter by letter.
+  // Each letter is cut into three bands that drift in from different sides,
+  // out of a soft blur, and settle into one; after a beat they sink away, a
+  // letter at a time, as the column streams in. One timeline per band, so a
+  // busy main thread can never skip a beat. (The empty mark span is only the
+  // clock the rest of the page reads.)
   (function () {
     var root = document.documentElement;
     var el = document.querySelector('[data-preload]');
@@ -100,15 +99,49 @@ const LAPS = 3;
       return;
     }
     var mark = el.querySelector('[data-preload-mark]');
-    var words = el.querySelectorAll('.preload__w');
+    // cut every letter into three bands (a hidden copy keeps the layout)
+    var nameEl = el.querySelector('[data-preload-name]');
+    var bands = [];
+    if (nameEl) {
+      var text = nameEl.textContent || '';
+      nameEl.textContent = '';
+      var CUT = ['inset(-40% -40% 64% -40%)', 'inset(36% -40% 32% -40%)', 'inset(68% -40% -40% -40%)'];
+      var n = 0;
+      for (var ci = 0; ci < text.length; ci++) {
+        var ch = text[ci];
+        if (ch === ' ') {
+          var sp = document.createElement('span');
+          sp.className = 'preload__sp';
+          nameEl.appendChild(sp);
+          continue;
+        }
+        var box = document.createElement('span');
+        box.className = 'preload__ch';
+        var base = document.createElement('span');
+        base.className = 'preload__base';
+        base.textContent = ch;
+        box.appendChild(base);
+        for (var k = 0; k < 3; k++) {
+          var b = document.createElement('span');
+          b.className = 'preload__band';
+          b.textContent = ch;
+          b.style.clipPath = CUT[k];
+          box.appendChild(b);
+          bands.push({ node: b, i: n, k: k });
+        }
+        nameEl.appendChild(box);
+        n++;
+      }
+    }
+    var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     var OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
     var IN = 'cubic-bezier(0.16, 1, 0.3, 1)';
     var SWAP = 'cubic-bezier(0.77, 0, 0.175, 1)';
     var FALL = 'cubic-bezier(0.7, 0, 0.84, 0)';
     var down = 'translateY(-115%)', mid = 'none', up = 'translateY(115%)';
-    var L = 650; // the B lands first
-    var T = L + 2670;
-    var LEAVE = L + 2150;
+    var L = 150;
+    var LEAVE = L + 2050;
+    var T = L + 2850;
     var track = function (node, steps) {
       return node.animate(
         steps.map(function (s) {
@@ -144,15 +177,23 @@ const LAPS = 3;
       ]);
       // the 3D side reads this timeline to spin away in step with the fall
       window.__preloadMark = { anim: a, leave: LEAVE, out: 520 };
-      // Bart drops in, Ocieczek 60ms behind; they hold, then fall away
-      [0, 1].forEach(function (i) {
-        var lag = i * 60;
-        track(words[i], [
-          [0, { transform: down }],
-          [L + 120 + lag, { transform: down }, IN],
-          [L + 920 + lag, { transform: mid }],
-          [LEAVE + lag, { transform: mid }, FALL],
-          [Math.min(T, L + 2670 + lag), { transform: up }],
+      // the bands: top from above, middle from the right, bottom from below,
+      // each out of a blur; letters 55ms apart, bands 80ms apart
+      var FROM = still
+        ? ['none', 'none', 'none']
+        : ['translate(-0.05em, -0.42em)', 'translate(0.16em, 0.06em)', 'translate(-0.04em, 0.46em)'];
+      var BLUR = still ? 'blur(0px)' : 'blur(8px)';
+      var SINK = still ? 'none' : 'translateY(0.34em)';
+      bands.forEach(function (b) {
+        var t0 = L + b.i * 55 + b.k * 80;
+        var t1 = LEAVE + b.i * 20 + b.k * 40;
+        track(b.node, [
+          [0, { opacity: 0, transform: FROM[b.k], filter: BLUR }],
+          [t0, { opacity: 0, transform: FROM[b.k], filter: BLUR }, IN],
+          [t0 + 1000, { opacity: 1, transform: 'none', filter: 'blur(0px)' }],
+          [t1, { opacity: 1, transform: 'none', filter: 'blur(0px)' }, 'cubic-bezier(0.55, 0, 0.75, 0.2)'],
+          [Math.min(T, t1 + 460), { opacity: 0, transform: SINK, filter: still ? 'blur(0px)' : 'blur(5px)' }],
+          [T, { opacity: 0, transform: SINK, filter: still ? 'blur(0px)' : 'blur(5px)' }],
         ]);
       });
       // the column starts falling as the words leave (read off the timeline)
