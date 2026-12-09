@@ -1,23 +1,7 @@
 /*
- * Aeonik Pro (CoType) for the whole site, self-hosted from /public/fonts
- * (Regular 400, Medium 500; bold text uses Medium too, never a faux bold).
- */
-@font-face {
-  font-family: 'Aeonik Pro';
-  src: url('/fonts/AeonikPro-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Aeonik Pro';
-  src: url('/fonts/AeonikPro-Medium.woff2') format('woff2');
-  font-weight: 500 900;
-  font-display: swap;
-}
-
-/*
- * Neue Montreal (Pangram Pangram), the site's previous face, kept as a
- * fallback and for the private panel and quotes.
+ * Neue Montreal (Pangram Pangram) for the whole site, self-hosted from
+ * /public/fonts (Regular 400, Medium 500, Bold 700), so every device shows
+ * the same face, not whatever is installed locally.
  */
 @font-face {
   font-family: 'PP Neue Montreal';

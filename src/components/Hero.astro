@@ -196,7 +196,7 @@ const LAPS = 3;
       a.finished.then(finish, finish);
       setTimeout(finish, T + 4000); // only if the timeline never ends
     };
-    // wait for the 3D to be drawn (it signals) and for Aeonik Pro (so the
+    // wait for the 3D to be drawn (it signals) and for Neue Montreal (so the
     // words never show in a stand-in face), but never hold the page long
     var markOk = !(mark instanceof HTMLCanvasElement);
     var fontOk = !(document.fonts && document.fonts.load);
@@ -205,7 +205,7 @@ const LAPS = 3;
     };
     window.addEventListener('preload:mark-ready', function () { markOk = true; go(); }, { once: true });
     if (!fontOk)
-      Promise.all([document.fonts.load('500 18px "Aeonik Pro"'), document.fonts.load('400 18px "Emeritus Display"')]).then(function () { fontOk = true; go(); }, function () { fontOk = true; go(); });
+      Promise.all([document.fonts.load('500 18px "PP Neue Montreal"'), document.fonts.load('400 18px "Emeritus Display"')]).then(function () { fontOk = true; go(); }, function () { fontOk = true; go(); });
     setTimeout(start, 1400);
   })();
 </script>
