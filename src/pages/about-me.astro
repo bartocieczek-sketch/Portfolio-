@@ -4869,12 +4869,12 @@ const bSvg = `<svg viewBox="${bView}"><path transform="scale(1,-1)" d="${bPath}"
         // screen); it fades away as the next section opens behind it
         const fz = Math.min(1, Math.max(0, (sy - 0.42) / 0.5));
         const fly = calm ? 0 : fz * fz * (3 - 2 * fz);
-        logo.position.z = fly * fly * camera.position.z * 0.4;
+        logo.position.z = fly * fly * camera.position.z * 0.12;
         logo.position.x = fly * 0.35;
         logo.rotation.y += fly * 0.9;
         logo.rotation.x += fly * -0.25;
         if (who) uncover();
-        const rv = Math.min(1, Math.max(0, (sy - sEdge) / 0.2));
+        const rv = Math.min(1, Math.max(0, (sy - sEdge + 0.06) / 0.14));
         const gone = rv * rv * (3 - 2 * rv);
         (mat as THREE.MeshPhysicalMaterial).opacity = k * (1 - gone);
         glint.position.x += (px * 3.2 - glint.position.x) * 0.12;
