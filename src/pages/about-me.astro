@@ -386,7 +386,7 @@ const bSvg = `<svg viewBox="${bView}"><path transform="scale(1,-1)" d="${bPath}"
          eight small dots round it for today's coffees. Hold the dot to brew:
          a hairline fills round it, and the beat quickens. -->
     <section class="a9__heart is-ring" data-heart data-quiet={ahPulse ? '' : undefined}>
-      {ahPulse && <h2 class="a9__hz-t" data-words>{ahTitle}</h2>}
+      {ahPulse && <h2 class="a9__hz-t" data-words data-cap>{ahTitle}</h2>}
       <div class="a9__ring" data-in>
         <svg class="a9__ring-svg" viewBox="-200 -200 400 400" aria-hidden="true">
           <g data-waves></g>
@@ -446,7 +446,7 @@ const bSvg = `<svg viewBox="${bView}"><path transform="scale(1,-1)" d="${bPath}"
                 <span class="ah__unit">bpm</span>
               </p>
             )}
-            <h2 class="ah__t">{ahTitle}</h2>
+            <h2 class="ah__t"><span class="bl-cap">{ahTitle.slice(0, 1)}</span>{ahTitle.slice(1)}</h2>
             <p class="ah__w" aria-live="polite">
               <span class="ah__w-roll" data-ah-roll>
                 {ahChapters.map((c) => <span style={ahLayout === 'mask' && c.photos[0] ? `--img:url(${c.photos[0].src})` : undefined}>{c.word}</span>)}
@@ -1970,6 +1970,14 @@ const bSvg = `<svg viewBox="${bView}"><path transform="scale(1,-1)" d="${bPath}"
   .ah__w {
     color: rgba(10, 10, 10, 0.6);
   }
+  /* a title's first letter in the monogram's blackletter */
+  :global(.bl-cap) {
+    font-family: 'Emeritus Display', var(--font-head);
+    font-weight: 400;
+    font-size: 1.12em;
+    letter-spacing: 0;
+    margin-right: 0.03em;
+  }
   .ah__t {
     margin: 0;
     font: 500 clamp(56px, 11vw, 200px) / 0.9 var(--font-head);
@@ -3291,7 +3299,13 @@ const bSvg = `<svg viewBox="${bView}"><path transform="scale(1,-1)" d="${bPath}"
         const i = document.createElement('span');
         i.className = 'wi';
         i.style.setProperty('--k', String(k));
-        i.textContent = w;
+        // data-cap: the very first letter in the blackletter
+        if (k === 0 && el.hasAttribute('data-cap')) {
+          const c = document.createElement('span');
+          c.className = 'bl-cap';
+          c.textContent = w.slice(0, 1);
+          i.append(c, w.slice(1));
+        } else i.textContent = w;
         o.append(i);
         el.append(o);
         if (k < t.length - 1) el.append(' ');
