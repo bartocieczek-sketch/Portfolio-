@@ -1042,14 +1042,3 @@ html:active-view-transition-type(work-back)::view-transition-new(root) {
   }
 }
 
-
-/* ---------- Every text in capitals, except the project descriptions ----------
-   (typed text in fields keeps its case, and so do the case study's own
-   description and story) */
-html body *:not(input, textarea, select, [contenteditable]) {
-  text-transform: uppercase !important;
-}
-html body .case__intro,
-html body .case__intro * {
-  text-transform: none !important;
-}

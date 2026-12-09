@@ -4864,20 +4864,17 @@ const bSvg = `<svg viewBox="${bView}"><path transform="scale(1,-1)" d="${bPath}"
         logo.rotation.set(rx + (1 - k) * 0.5, ry - (1 - k) * 1.6 + sy * Math.PI * 2, (1 - k) * -0.15);
         logo.position.y = (calm ? 0 : Math.sin(t * 0.8) * 0.05) - (1 - k) * 0.9;
         logo.scale.setScalar(0.75 + 0.25 * k);
-        // the finale: past halfway the B rushes the camera, half-turning; it
-        // dissolves as it closes in, so it is gone before it would fill or
-        // cut through the screen
+        // the finale: past halfway the B rushes the camera, half-turning,
+        // until the viewer passes through its bowl into the page
         const fz = Math.min(1, Math.max(0, (sy - 0.42) / 0.5));
         const fly = calm ? 0 : fz * fz * (3 - 2 * fz);
+        // it flies on past the camera (no fading: it simply goes by)
         logo.position.z = fly * fly * (camera.position.z + 1.5);
         logo.position.x = fly * 0.35;
         logo.rotation.y += fly * 0.9;
         logo.rotation.x += fly * -0.25;
         if (who) uncover();
-        // distance to the camera: fully there beyond 6.5, gone by 4.2
-        const near = Math.min(1, Math.max(0, (camera.position.z - logo.position.z - 4.2) / 2.3));
-        const gone = 1 - near * near * (3 - 2 * near);
-        (mat as THREE.MeshPhysicalMaterial).opacity = k * (1 - gone);
+        (mat as THREE.MeshPhysicalMaterial).opacity = k;
         glint.position.x += (px * 3.2 - glint.position.x) * 0.12;
         glint.position.y += (-py * 2.2 - glint.position.y) * 0.12;
         glint.intensity += ((px || py ? 26 : 0) * k - glint.intensity) * 0.06;
