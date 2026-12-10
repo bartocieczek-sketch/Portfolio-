@@ -153,9 +153,9 @@ const LAPS = 3;
       done = true;
       root.classList.remove('is-preloading');
       window.dispatchEvent(new Event('preload:done'));
-      el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'both' }).finished.then(function () {
-        el.remove();
-      });
+      // the letters are gone and the curtain is the page's own white: it
+      // simply goes, no fade, and the covers then rise in solid
+      el.remove();
     };
     var start = function () {
       if (started) return;
@@ -186,11 +186,12 @@ const LAPS = 3;
           [T, { opacity: still ? 0 : 1, transform: ABOVE }],
         ]);
       });
-      // the column starts rising just behind the letters as they fly up
-      // (read off the timeline), while the curtain fades away over it
+      // the column rises in only once the last letter has flown out
+      // (read off the timeline)
+      var OUT_END = LEAVE + Math.max(0, letters.length - 1) * 20 + 600;
       var watch = function () {
         if (done) return;
-        if (Number(a.currentTime) >= LEAVE + 140 || a.playState === 'finished') finish();
+        if (Number(a.currentTime) >= OUT_END || a.playState === 'finished') finish();
         else requestAnimationFrame(watch);
       };
       requestAnimationFrame(watch);
