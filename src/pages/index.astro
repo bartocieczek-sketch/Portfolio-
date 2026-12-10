@@ -12,7 +12,7 @@ const projects: any[] = (home.projects ?? []).filter(Boolean);
 ---
 
 <!-- Home is a single endless column of projects; nothing below it -->
-<Base title={settings.seoTitle} description={settings.seoDescription} image={projects[0]?.cover}>
+<Base title={settings.seoTitle} description={settings.seoDescription}>
   <main class="home">
     <Hero home={home} settings={settings} />
   </main>
