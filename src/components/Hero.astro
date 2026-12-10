@@ -153,7 +153,7 @@ const LAPS = 3;
       done = true;
       root.classList.remove('is-preloading');
       window.dispatchEvent(new Event('preload:done'));
-      el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease-out', fill: 'both' }).finished.then(function () {
+      el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'both' }).finished.then(function () {
         el.remove();
       });
     };
@@ -186,10 +186,11 @@ const LAPS = 3;
           [T, { opacity: still ? 0 : 1, transform: ABOVE }],
         ]);
       });
-      // the column starts falling as the words leave (read off the timeline)
+      // the column starts rising just behind the letters as they fly up
+      // (read off the timeline), while the curtain fades away over it
       var watch = function () {
         if (done) return;
-        if (Number(a.currentTime) >= LEAVE + 300 || a.playState === 'finished') finish();
+        if (Number(a.currentTime) >= LEAVE + 140 || a.playState === 'finished') finish();
         else requestAnimationFrame(watch);
       };
       requestAnimationFrame(watch);
