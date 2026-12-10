@@ -157,7 +157,7 @@ const cfg = { K, PC, PR, rowOf: Object.fromEntries(covers.map((c, r) => [c.slug,
         var h = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
         return h - Math.floor(h);
       };
-      var colDrop = function (c) { return hash(c, 7.3) * 0.9; };
+      var colDrop = function (c) { return hash(c, 7.3) * 0.55; };
 
 
       // from home: centre the field on the cover that was in the middle of
@@ -197,17 +197,9 @@ const cfg = { K, PC, PR, rowOf: Object.fromEntries(covers.map((c, r) => [c.slug,
             k.img.dataset.p = String(p);
             k.el.style.setProperty('--a', String(data[p].a));
           }
-          // sizes from 58% to 100%; each tile wanders as far as its own
-          // cell allows (the smaller it is, the further), so none overlap
-          var sc = 0.58 + Math.pow(hash(c + 9.7, r - 4.2), 0.8) * 0.42;
-          var jx = (hash(c, r) - 0.5) * ((1.18 - sc) / 1.18) * 0.95;
-          var jy = (hash(r, c + 3.1) - 0.5) * ((1.22 - sc) / 1.22) * 0.95;
-          // and here and there a spot left empty
-          var gap = c !== 0 && hash(c - 2.6, r + 5.9) < 0.12; // (column 0 holds the covers)
-          if (k.gap !== gap) {
-            k.gap = gap;
-            k.el.style.visibility = gap ? 'hidden' : '';
-          }
+          var jx = (hash(c, r) - 0.5) * 0.14;
+          var jy = (hash(r, c + 3.1) - 0.5) * 0.12;
+          var sc = 0.8 + hash(c + 9.7, r - 4.2) * 0.2;
           var sx = (c * cw + jx * cw - x) * z;
           var sy = (r * ch + (colDrop(c) + jy) * ch - y) * z;
           var pull = 1;
@@ -227,7 +219,7 @@ const cfg = { K, PC, PR, rowOf: Object.fromEntries(covers.map((c, r) => [c.slug,
         (from.slugs || []).forEach(function (slug) {
           var best = null, bd = Infinity;
           cells.forEach(function (k) {
-            if (data[k.p].slug !== slug || k.gap) return;
+            if (data[k.p].slug !== slug) return;
             var d = Math.abs(k.sx) + Math.abs(k.sy);
             if (d < bd) { bd = d; best = k; }
           });
@@ -455,7 +447,7 @@ const cfg = { K, PC, PR, rowOf: Object.fromEntries(covers.map((c, r) => [c.slug,
           var best = null, bd = Infinity, near = null, nd = Infinity;
           cells.forEach(function (k) {
             var slug = data[k.p].slug;
-            if (!slug || k.gap) return;
+            if (!slug) return;
             var d = Math.hypot(k.sx, k.sy);
             if (d < nd) { nd = d; near = k; }
             var r = k.img.getBoundingClientRect();
