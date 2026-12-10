@@ -44,7 +44,7 @@ export const PROJECT_QUERY = `*[_type == "project" && slug.current == $slug][0]{
   "slug": slug.current,
   cover{${imageFields}},
   gallery[]{
-    _key, kind, size,
+    _key, kind, size, frameColor,
     image{${imageFields}},
     poster{${imageFields}},
     "videoUrl": video.asset->url,

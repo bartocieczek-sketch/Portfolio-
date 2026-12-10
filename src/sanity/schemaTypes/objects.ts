@@ -71,6 +71,13 @@ export const media = defineType({
       hidden: ({ parent }) => parent?.kind !== 'video',
     }),
     defineField({
+      name: 'frameColor',
+      title: 'Wide frame colour',
+      description: 'Full width only: show the picture or video whole, in its own shape, centred in a wide frame of this colour (e.g. #ededed, the video\'s own background).',
+      type: 'string',
+      hidden: ({ parent }) => parent?.size !== 'full',
+    }),
+    defineField({
       name: 'lottie',
       description: 'Lottie JSON file.',
       type: 'file',

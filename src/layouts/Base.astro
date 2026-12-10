@@ -515,7 +515,7 @@ const ogImage = image ? urlFor(image).width(1200).height(630).fit('crop').url() 
       // content's real shape once known
       function setShape(inner: Element, r: number) {
         const fig = inner.closest<HTMLElement>('.media--fit');
-        if (!fig) return;
+        if (!fig || fig.classList.contains('media--framed')) return;
         fig.style.setProperty('--r', r.toFixed(4));
         const slot = fig.parentElement;
         if (slot?.classList.contains('case__stack')) slot.style.setProperty('--r', r.toFixed(4));

@@ -34,7 +34,8 @@ const ratioOf = (g: any): number | null => {
   return d?.width && d?.height ? d.width / d.height : null;
 };
 // biome-ignore lint/suspicious/noExplicitAny: GROQ projection
-const shaped = (g: any) => ({ g, r: ratioOf(g) ?? (g.size === 'full' ? (g.kind === 'lottie' ? 1.66 : 16 / 9) : 0.82) });
+// a full-width frame around a picture shown whole in its own shape: wide
+const shaped = (g: any) => ({ g, r: g.size === 'full' && g.frameColor ? 16 / 9 : ratioOf(g) ?? (g.size === 'full' ? (g.kind === 'lottie' ? 1.66 : 16 / 9) : 0.82) });
 
 
 // biome-ignore lint/suspicious/noExplicitAny: GROQ projection
