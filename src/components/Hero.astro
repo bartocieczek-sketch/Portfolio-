@@ -1373,12 +1373,15 @@ const LAPS = 3;
       if (!arriving) return { off: 0, k: 1 };
       const vh = window.innerHeight;
       if (arriveAt < 0) return null; // not started: keep hidden
-      // the column rises in from below, after the letters flying up: upper
-      // covers lead, lower ones follow
-      const order = clamp((r.top + r.height / 2) / vh, 0, 1.5);
-      const t = clamp((performance.now() - arriveAt - order * ARRIVE_STAGGER * 4) / ARRIVE_MS);
+      // the whole column slides up as one from just below the screen, as if
+      // it had been waiting there all along (no stagger, so the covers keep
+      // their spacing the whole way)
+      // (covers that end up above the screen stay out of it)
+      if (r.bottom < 0) return null;
+      const t = clamp((performance.now() - arriveAt) / ARRIVE_MS);
       const k = easeRise(t);
-      return { off: vh * 1.15 * (1 - k), k };
+      // far enough that even a cover cut by the top edge starts out of sight
+      return { off: (vh + r.height + 8) * (1 - k), k };
     };
 
     // covers keep their length while moving (only the edge lens and the smear
