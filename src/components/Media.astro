@@ -27,7 +27,7 @@ const sizes = item.size === 'full' ? '(max-width: 809px) 100vw, 65vw' : '(max-wi
 const isSvg = item.image?.asset?.mimeType === 'image/svg+xml';
 // the parallax zoom trims ~7% off every edge: fine for a photo with quiet
 // margins, not for a layout or UI that runs right to the edge — those stay
-// still (shown whole)
+// still (shown whole); so do videos, which are mostly screen recordings
 const edge = edgeDetail((item.kind === 'image' ? item.image : item.poster)?.asset?.metadata?.lqip);
 const EDGE_BUSY = 0.8;
 const still = isSvg || (edge !== null && edge >= EDGE_BUSY);
@@ -37,7 +37,7 @@ const still = isSvg || (edge !== null && edge >= EDGE_BUSY);
   class={`media media--${item.size} media--${item.kind}${ratio ? ' media--fit' : ''}`}
   style={ratio ? `--r:${ratio.toFixed(4)}` : undefined}
   data-reveal
-  data-parallax={item.kind === 'lottie' || still ? undefined : ''}
+  data-parallax={item.kind === 'lottie' || item.kind === 'video' || still ? undefined : ''}
   data-edge={edge !== null ? edge.toFixed(2) : undefined}
 >
   {item.kind === 'image' && item.image?.asset && (
