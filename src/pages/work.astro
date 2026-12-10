@@ -289,7 +289,8 @@ const cfg = { K, PC, PR, rowOf: Object.fromEntries(covers.map((c, r) => [c.slug,
         if (zoom) return;
         var d = data[Number(src.dataset.p)];
         var r0 = src.getBoundingClientRect();
-        var rad = parseFloat(getComputedStyle(src).borderTopLeftRadius) || 0;
+        // the corner as it shows on screen: the tile is scaled (zoom, size)
+        var rad = (parseFloat(getComputedStyle(src).borderTopLeftRadius) || 0) * (r0.width / (src.offsetWidth || r0.width));
         var maxW = vw * (vw < 810 ? 0.92 : 0.78);
         var maxH = vh * 0.78;
         var w = Math.min(maxW, maxH * d.a);
@@ -329,7 +330,7 @@ const cfg = { K, PC, PR, rowOf: Object.fromEntries(covers.map((c, r) => [c.slug,
         var now = img.getBoundingClientRect();
         var back = src.getBoundingClientRect();
         var w = img.offsetWidth, h = img.offsetHeight;
-        var rad = parseFloat(getComputedStyle(src).borderTopLeftRadius) || 0;
+        var rad = (parseFloat(getComputedStyle(src).borderTopLeftRadius) || 0) * (back.width / (src.offsetWidth || back.width));
         var cur = getComputedStyle(img).borderRadius;
         img.getAnimations().forEach(function (a) { a.cancel(); });
         var sx = back.width / w, sy = back.height / h;
