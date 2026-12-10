@@ -72,8 +72,9 @@ let si = 0;
 for (let i = 0; i < n; i++) if (!items[i]) items[i] = shots[si++];
 
 // the pool of tiles recycled as the field moves
-const PC = 7;
-const PR = 7;
+// enough tiles to fill the screen when zoomed right out
+const PC = 11;
+const PR = 9;
 const c0 = Math.floor(-PC / 2);
 const r0 = Math.floor(-PR / 2);
 const pool: { c: number; r: number; p: number }[] = [];
@@ -86,11 +87,11 @@ for (let b = 0; b < PR; b++)
 const cfg = { K, PC, PR, rowOf: Object.fromEntries(covers.map((c, r) => [c.slug, r])) };
 ---
 
-<Base title={`Explorations · ${settings.seoTitle ?? 'Bart Ocieczek'}`} description={settings.seoDescription}>
+<Base title={`Grid · ${settings.seoTitle ?? 'Bart Ocieczek'}`} description={settings.seoDescription}>
   {/* the first frame waits for the inline script, so the covers land on the right tiles */}
   <link slot="head" rel="expect" href="#wk-ready" blocking="render" />
   <main class="wk" data-work>
-    <h1 class="wk__sr">Explorations</h1>
+    <h1 class="wk__sr">Grid</h1>
     <header class="wk__nav">
       <Nav callUrl={settings.callUrl} socials={settings.socials} role={settings.role} />
     </header>
@@ -104,7 +105,7 @@ const cfg = { K, PC, PR, rowOf: Object.fromEntries(covers.map((c, r) => [c.slug,
     <div class="wk__dim" data-wk-dim aria-hidden="true"></div>
 
     <footer class="wk__foot">
-      <span class="t-label wk__hint">Drag to explore</span>
+      <span class="t-label wk__hint">Drag to explore, scroll to zoom</span>
       <a class="wk__x" href={href(Astro.locals, '/')} aria-label="Close, back home">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
       </a>
@@ -146,6 +147,8 @@ const cfg = { K, PC, PR, rowOf: Object.fromEntries(covers.map((c, r) => [c.slug,
 
       // camera: where the centre of the screen sits in the field
       var x = 0, y = 0, tx = 0, ty = 0, speed = 0, mdx = 0, mdy = 1;
+      // and how close it is: scrolling zooms in and out around the pointer
+      var Z = 1, tZ = 1, ZMIN = 0.5, ZMAX = 1.8;
 
 
       // from home: centre the field on the cover that was in the middle of
@@ -172,7 +175,7 @@ const cfg = { K, PC, PR, rowOf: Object.fromEntries(covers.map((c, r) => [c.slug,
       var render = function () {
         var c0 = Math.floor(x / cw - PC / 2);
         var r0 = Math.floor(y / ch - PR / 2);
-        var z = 1 - Math.min(speed / 4000, 1) * 0.05; // the field eases back a touch while it flies
+        var z = (1 - Math.min(speed / 4000, 1) * 0.05) * Z; // the field eases back a touch while it flies
         for (var i = 0; i < cells.length; i++) {
           var k = cells[i];
           var c = c0 + mod(k.a - c0, PC);
@@ -245,6 +248,7 @@ const cfg = { K, PC, PR, rowOf: Object.fromEntries(covers.map((c, r) => [c.slug,
         var px = x, py = y;
         x += (tx - x) * f;
         y += (ty - y) * f;
+        Z += (tZ - Z) * (1 - Math.exp(-dt / 110));
         var v = (Math.hypot(x - px, y - py) / Math.max(dt, 1)) * 1000;
         if (v > 30) {
           mdx += (-(x - px) / (Math.hypot(x - px, y - py) || 1) - mdx) * 0.2;
@@ -252,7 +256,7 @@ const cfg = { K, PC, PR, rowOf: Object.fromEntries(covers.map((c, r) => [c.slug,
         }
         speed += (v - speed) * (1 - Math.exp(-dt / 120));
         render();
-        if (dragging || Math.abs(tx - x) > 0.3 || Math.abs(ty - y) > 0.3 || speed > 2) raf = requestAnimationFrame(tick);
+        if (dragging || Math.abs(tx - x) > 0.3 || Math.abs(ty - y) > 0.3 || Math.abs(tZ - Z) > 0.0005 || speed > 2) raf = requestAnimationFrame(tick);
         else {
           speed = 0;
           render();
@@ -360,8 +364,8 @@ const cfg = { K, PC, PR, rowOf: Object.fromEntries(covers.map((c, r) => [c.slug,
           field.classList.add('is-drag');
           try { field.setPointerCapture(pid); } catch (err) {}
         }
-        tx -= dx;
-        ty -= dy;
+        tx -= dx / Z;
+        ty -= dy / Z;
         vx = vx * 0.6 + (dx / dt) * 0.4;
         vy = vy * 0.6 + (dy / dt) * 0.4;
       });
@@ -370,8 +374,8 @@ const cfg = { K, PC, PR, rowOf: Object.fromEntries(covers.map((c, r) => [c.slug,
         pid = -1;
         dragging = false;
         if (performance.now() - lt < 80) {
-          tx -= vx * 320;
-          ty -= vy * 320;
+          tx -= (vx * 320) / Z;
+          ty -= (vy * 320) / Z;
         }
         field.classList.remove('is-drag');
         wake();
@@ -387,8 +391,17 @@ const cfg = { K, PC, PR, rowOf: Object.fromEntries(covers.map((c, r) => [c.slug,
         e.preventDefault();
         if (zoom) return;
         var k = e.deltaMode === 1 ? 32 : 1;
-        tx += e.deltaX * k;
-        ty += e.deltaY * k;
+        // up and down zooms (a trackpad pinch too), around the pointer;
+        // sideways still pans
+        var zIn = e.ctrlKey ? 0.012 : 0.0016;
+        var nz = Math.min(ZMAX, Math.max(ZMIN, tZ * Math.exp(-e.deltaY * k * zIn)));
+        var r = field.getBoundingClientRect();
+        var mx = e.clientX - r.left - vw / 2;
+        var my = e.clientY - r.top - vh / 2;
+        tx += mx / tZ - mx / nz;
+        ty += my / tZ - my / nz;
+        tZ = nz;
+        if (!e.ctrlKey) tx += (e.deltaX * k) / tZ;
         wake();
       }, { passive: false });
       dim.addEventListener('wheel', function (e) {

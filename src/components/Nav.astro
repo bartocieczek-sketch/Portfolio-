@@ -24,7 +24,7 @@ const to = (p: string) => href(Astro.locals, p);
       ))}
     </span>
   </a>
-  <a href={to("/work")} class="u-link t-label nav__work" data-work-link aria-current={path.startsWith('/work') ? 'page' : undefined}>Explorations</a>
+  <a href={to("/work")} class="u-link t-label nav__work" data-work-link aria-current={path.startsWith('/work') ? 'page' : undefined}>Grid</a>
   </div>
   <div class="nav__links">
     <a href={to("/about-me")} class="u-link t-label" aria-current={path.startsWith('/about-me') ? 'page' : undefined}>About me</a>
@@ -39,7 +39,7 @@ const to = (p: string) => href(Astro.locals, p);
 <div class="mobile-menu" id="mobile-menu" hidden>
   <div class="mobile-menu__links">
     <a href={to("/")} class="t-display" style="--n:0"><span>Home</span></a>
-    <a href={to("/work")} class="t-display" style="--n:1"><span>Explorations</span></a>
+    <a href={to("/work")} class="t-display" style="--n:1"><span>Grid</span></a>
     <a href={to("/about-me")} class="t-display" style="--n:2"><span>About me</span></a>
   </div>
   <div class="mobile-menu__bottom">
