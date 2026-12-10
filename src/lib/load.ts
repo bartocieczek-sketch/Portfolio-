@@ -17,6 +17,12 @@ const EDITABLE_KEYS = new Set([
  * In preview (Studio → Presentation): drafts, with click-to-edit markers.
  */
 export async function load<T = any>(locals: App.Locals, query: string, params: QueryParams = {}): Promise<T> {
+  // the stage (Vercel preview deployments) shows drafts too, so new content
+  // can be tried there before it is published to the live site
+  const stage = (process.env.VERCEL_ENV || import.meta.env.VERCEL_ENV) === 'preview';
+  if (!locals.preview && stage && readToken()) {
+    return sanityClient.fetch<T>(query, params, { perspective: 'drafts', token: readToken(), useCdn: false });
+  }
   if (!locals.preview) return sanityClient.fetch<T>(query, params);
 
   return sanityClient.fetch<T>(query, params, {

@@ -21,7 +21,7 @@ const description = stegaClean(Astro.props.description);
 const preview = Astro.locals.preview;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // a case study shares its own cover; everything else the site's card (/og.jpg)
-const ogImage = image ? urlFor(image).width(1200).height(630).fit('crop').url() : new URL('/og.jpg?v=2', Astro.site).href; // (always the real domain; ?v bumps the share caches)
+const ogImage = image ? urlFor(image).width(1200).height(630).fit('crop').url() : new URL('/og.jpg', Astro.url).href;
 ---
 
 <!doctype html>
