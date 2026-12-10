@@ -150,6 +150,15 @@ const cfg = { K, PC, PR, rowOf: Object.fromEntries(covers.map((c, r) => [c.slug,
       // and how close it is: scrolling zooms in and out around the pointer
       var Z = 1, tZ = 1, ZMIN = 0.5, ZMAX = 1.8;
 
+      // an irregular layout, fixed per spot in the field (so a tile always
+      // lands in the same place): each column dropped by its own amount, and
+      // each tile nudged and sized a little differently
+      var hash = function (a, b) {
+        var h = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+        return h - Math.floor(h);
+      };
+      var colDrop = function (c) { return hash(c, 7.3) * 0.55; };
+
 
       // from home: centre the field on the cover that was in the middle of
       // the column (its neighbours then sit above and below it, as there)
@@ -160,7 +169,7 @@ const cfg = { K, PC, PR, rowOf: Object.fromEntries(covers.map((c, r) => [c.slug,
       } catch (e) {}
       if (from && from.mid in cfg.rowOf && 'startViewTransition' in document) {
         document.documentElement.classList.add('wk-flown');
-        y = ty = cfg.rowOf[from.mid] * ch;
+        y = ty = (cfg.rowOf[from.mid] + colDrop(0)) * ch;
       } else from = null;
 
       var named = [];
@@ -188,10 +197,13 @@ const cfg = { K, PC, PR, rowOf: Object.fromEntries(covers.map((c, r) => [c.slug,
             k.img.dataset.p = String(p);
             k.el.style.setProperty('--a', String(data[p].a));
           }
-          var sx = (c * cw - x) * z;
-          var sy = (r * ch - y) * z;
+          var jx = (hash(c, r) - 0.5) * 0.14;
+          var jy = (hash(r, c + 3.1) - 0.5) * 0.12;
+          var sc = 0.8 + hash(c + 9.7, r - 4.2) * 0.2;
+          var sx = (c * cw + jx * cw - x) * z;
+          var sy = (r * ch + (colDrop(c) + jy) * ch - y) * z;
           var pull = 1;
-          var s = z;
+          var s = z * sc;
           k.s = s;
           k.sx = sx * pull;
           k.sy = sy * pull;
