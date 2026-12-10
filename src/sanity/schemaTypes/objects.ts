@@ -71,6 +71,13 @@ export const media = defineType({
       hidden: ({ parent }) => parent?.kind !== 'video',
     }),
     defineField({
+      name: 'zoom',
+      title: 'Zoom',
+      description: 'Enlarge the picture or video inside its tile to trim a border it has of its own, e.g. 1.06.',
+      type: 'number',
+      validation: (rule) => rule.min(1).max(1.5),
+    }),
+    defineField({
       name: 'frameColor',
       title: 'Wide frame colour',
       description: 'Full width only: show the picture or video whole, in its own shape, centred in a wide frame of this colour (e.g. #ededed, the video\'s own background).',

@@ -32,14 +32,16 @@ const edge = edgeDetail((item.kind === 'image' ? item.image : item.poster)?.asse
 const EDGE_BUSY = 0.8;
 const still = isSvg || (edge !== null && edge >= EDGE_BUSY);
 // full width, shown whole and centred in a wide frame of its own background
+// a zoom trims a border the picture has of its own
+const zoom = typeof item.zoom === 'number' && item.zoom > 1 && item.zoom <= 1.5 ? item.zoom : 0;
 const framed = item.size === 'full' && /^#[0-9a-f]{3,8}$/i.test(item.frameColor ?? '');
 ---
 
 <figure
   class={`media media--${item.size} media--${item.kind}${ratio ? ' media--fit' : ''}${framed ? ' media--framed' : ''}`}
-  style={(ratio ? `--r:${ratio.toFixed(4)};` : '') + (framed ? `--frame:${item.frameColor};` : '') || undefined}
+  style={(ratio ? `--r:${ratio.toFixed(4)};` : '') + (framed ? `--frame:${item.frameColor};` : '') + (zoom ? `--zoom:${zoom};` : '') || undefined}
   data-reveal
-  data-parallax={item.kind === 'lottie' || item.kind === 'video' || still || framed ? undefined : ''}
+  data-parallax={item.kind === 'lottie' || item.kind === 'video' || still || framed || zoom ? undefined : ''}
   data-edge={edge !== null ? edge.toFixed(2) : undefined}
 >
   {item.kind === 'image' && item.image?.asset && (
@@ -121,6 +123,9 @@ const framed = item.size === 'full' && /^#[0-9a-f]{3,8}$/i.test(item.frameColor 
   }
   /* a wide frame in the picture's own background colour; the picture or
      video sits whole in the middle, in its own shape */
+  .media[style*='--zoom'] > :is(img, video) {
+    transform: scale(var(--zoom));
+  }
   .media.media--framed {
     background: var(--frame);
   }
