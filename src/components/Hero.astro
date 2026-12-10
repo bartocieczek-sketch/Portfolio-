@@ -156,6 +156,17 @@ const LAPS = 3;
       // the letters are gone and the curtain is the page's own white: it
       // simply goes, no fade, and the covers then rise in solid
       el.remove();
+      // the nav eases down into place alongside them, item by item
+      if (!still) {
+        var navItems = document.querySelectorAll('.nav__home, .nav__work, .nav__links > a, .nav__toggle');
+        Array.prototype.forEach.call(navItems, function (n, i) {
+          if (!n.animate) return;
+          n.animate(
+            [{ opacity: 0, translate: '0 -10px' }, { opacity: 1, translate: '0 0' }],
+            { duration: 700, delay: 120 + i * 60, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'backwards' },
+          );
+        });
+      }
     };
     var start = function () {
       if (started) return;
@@ -1300,7 +1311,7 @@ const LAPS = 3;
     // Covers start above the screen and stream down into the column, the lower
     // ones first, each on a long ease-out so they glide to a stop. The speed of
     // each cover feeds the same edge stretch as scrolling does.
-    const ARRIVE_MS = 2100;
+    const ARRIVE_MS = 1300;
     const ARRIVE_STAGGER = 70;
     let arriveAt = -1;
     let arriving = root.classList.contains('is-arriving');
