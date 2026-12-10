@@ -1351,11 +1351,12 @@ const LAPS = 3;
       if (!arriving) return { off: 0, k: 1 };
       const vh = window.innerHeight;
       if (arriveAt < 0) return null; // not started: keep hidden
-      // lower covers lead, upper ones follow
-      const order = clamp(1 - (r.top + r.height / 2) / vh, 0, 1.5);
+      // the column rises in from below, after the letters flying up: upper
+      // covers lead, lower ones follow
+      const order = clamp((r.top + r.height / 2) / vh, 0, 1.5);
       const t = clamp((performance.now() - arriveAt - order * ARRIVE_STAGGER * 4) / ARRIVE_MS);
       const k = easeOutQuint(t);
-      return { off: -(vh * 1.15) * (1 - k), k };
+      return { off: vh * 1.15 * (1 - k), k };
     };
 
     // covers keep their length while moving (only the edge lens and the smear
