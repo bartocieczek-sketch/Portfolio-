@@ -153,7 +153,7 @@ const LAPS = 3;
       done = true;
       root.classList.remove('is-preloading');
       window.dispatchEvent(new Event('preload:done'));
-      el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-out', fill: 'both' }).finished.then(function () {
+      el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'both' }).finished.then(function () {
         el.remove();
       });
     };
@@ -188,11 +188,9 @@ const LAPS = 3;
       });
       // the column starts rising just behind the letters as they fly up
       // (read off the timeline), while the curtain fades away over it
-      // hand over only once the last letter has flown out of its mask
-      var GONE = still ? LEAVE + 300 : LEAVE + Math.max(0, letters.length - 1) * 20 + 560;
       var watch = function () {
         if (done) return;
-        if (Number(a.currentTime) >= GONE || a.playState === 'finished') finish();
+        if (Number(a.currentTime) >= LEAVE + 140 || a.playState === 'finished') finish();
         else requestAnimationFrame(watch);
       };
       requestAnimationFrame(watch);
@@ -678,7 +676,7 @@ const LAPS = 3;
     filter: blur(6px);
   }
   /* the nav stays out while the covers rise, then comes in together with
-     the project details (same curve and timing, no stagger of its own) */
+     the project details (same curve and timing) */
   :global(.nav) {
     transition: opacity 0.6s var(--ease-out), transform 0.7s var(--ease-out), filter 0.6s var(--ease-out);
   }
@@ -1314,12 +1312,9 @@ const LAPS = 3;
     // Covers start above the screen and stream down into the column, the lower
     // ones first, each on a long ease-out so they glide to a stop. The speed of
     // each cover feeds the same edge stretch as scrolling does.
-    const ARRIVE_MS = 1500;
-    const ARRIVE_STAGGER = 60;
+    const ARRIVE_MS = 1850;
+    const ARRIVE_STAGGER = 70;
     let arriveAt = -1;
-    // how far the column travels: its top cover starts just under the
-    // bottom edge, so the first thing seen is that cover rising in whole
-    let arriveDist = window.innerHeight * 1.15;
     let arriving = root.classList.contains('is-arriving');
     // shown again without the falling arrival (back from a project, or from
     // another page): the lens eases in from flat
@@ -1344,9 +1339,7 @@ const LAPS = 3;
         const go = () => {
           // wait for the preloader to hand over; the picture wait is counted
           // from then on
-          // (and for its curtain to be gone, so the covers rise in from
-          // below the screen in plain view, never fading in under it)
-          if (root.classList.contains('is-preloading') || document.querySelector('[data-preload]')) {
+          if (root.classList.contains('is-preloading')) {
             requestAnimationFrame(go);
             return;
           }
@@ -1360,29 +1353,26 @@ const LAPS = 3;
             requestAnimationFrame(go);
             return;
           }
-          const tops = onScreen().map((p) => p.getBoundingClientRect().top);
-          if (tops.length) arriveDist = window.innerHeight - Math.min(...tops) + 24;
           arriveAt = performance.now();
-          // texts and nav come in while the covers are still settling (the
-          // quint ease-out has them nearly in place by then)
-          window.setTimeout(() => root.classList.add('is-settling'), ARRIVE_MS * 0.55);
+          // texts and nav come in while the covers are still settling
+          window.setTimeout(() => root.classList.add('is-settling'), ARRIVE_MS * 0.5);
           window.setTimeout(endArrival, ARRIVE_MS + ARRIVE_STAGGER * 6);
         };
         requestAnimationFrame(go);
       }
     }
-    // quart: a quick rise from below the screen that settles without a long crawl
-    const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);
+    const easeOutQuint = (t: number) => 1 - Math.pow(1 - t, 5);
     /** where a cover is in its fall: offset from its place, and k = 0..1 landed */
     const arrival = (r: DOMRect): { off: number; k: number } | null => {
       if (!arriving) return { off: 0, k: 1 };
       const vh = window.innerHeight;
       if (arriveAt < 0) return null; // not started: keep hidden
-      // the whole column rises in from below the screen as one piece, like a
-      // long scroll that settles: the top cover enters first, the rest follow
-      const t = clamp((performance.now() - arriveAt) / ARRIVE_MS);
-      const k = easeOutQuart(t);
-      return { off: arriveDist * (1 - k), k };
+      // the column rises in from below, after the letters flying up: upper
+      // covers lead, lower ones follow
+      const order = clamp((r.top + r.height / 2) / vh, 0, 1.5);
+      const t = clamp((performance.now() - arriveAt - order * ARRIVE_STAGGER * 4) / ARRIVE_MS);
+      const k = easeOutQuint(t);
+      return { off: vh * 1.15 * (1 - k), k };
     };
 
     // covers keep their length while moving (only the edge lens and the smear
@@ -1498,9 +1488,7 @@ const LAPS = 3;
           const e = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
           away = (r.top + r.height / 2 < vh / 2 ? -1 : 1) * e * vh * 0.75;
         }
-        // while rising the covers stay flat (no edge lens), and it eases in as
-        // they settle
-        return { top: r.top + a.off + away, speed: a.k < 1 ? 0 : speed * gateAt(performance.now()), lens: Math.pow(a.k, 8) * gateAt(performance.now()), sat, whole: a.k < 1 };
+        return { top: r.top + a.off + away, speed: a.k < 1 ? 0 : speed * gateAt(performance.now()), lens: a.k * a.k * a.k * gateAt(performance.now()), sat };
       }, maxElong());
     };
     requestAnimationFrame(frame);
@@ -1685,7 +1673,7 @@ const LAPS = 3;
       /** place(i, rect) returns where to draw a cover (top + speed) or null to skip it */
       /** maxElong: the most a cover may lengthen with speed (from the gap
           between covers), so neighbours never touch */
-      draw(els: HTMLElement[], hover: number[], place: (i: number, r: DOMRect) => { top: number; speed: number; lens: number; sat: number; whole?: boolean } | null, maxElong = 0.04) {
+      draw(els: HTMLElement[], hover: number[], place: (i: number, r: DOMRect) => { top: number; speed: number; lens: number; sat: number } | null, maxElong = 0.04) {
         const cr = canvas.getBoundingClientRect();
         // phones draw at 2x (at 1x a 3x screen upscales the covers into pixels)
         const dpr = Math.min(window.devicePixelRatio || 1, coarse ? 2 : 1.5);
@@ -1711,7 +1699,7 @@ const LAPS = 3;
           if (!t) return;
           // covers ready before they're first shown appear whole; one whose
           // picture arrives later fades in over its slot
-          const alpha = p.whole || t.at <= since ? 1 : clamp((now - t.at) / 450);
+          const alpha = t.at <= since ? 1 : clamp((now - t.at) / 450);
           // one ramp for the whole column, from WebGL's first frame: a cover
           // that scrolls in later already has the full lens, so it never
           // enters flat and then bends
