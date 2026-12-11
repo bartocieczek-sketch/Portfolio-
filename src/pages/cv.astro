@@ -153,7 +153,6 @@ const ext = (h: string) => /^https?:/.test(h);
 <Base title="CV – Bart Ocieczek" description="Bart Ocieczek, Digital Designer & Developer: experience, education and skills.">
   <main class="cv">
     <div class="cv__bar">
-      <a href="/" class="cv__back">← bartocieczek.com</a>
       <button type="button" class="cv__print" onclick="window.print()">Download PDF</button>
     </div>
 
@@ -371,9 +370,6 @@ const ext = (h: string) => /^https?:/.test(h);
       opacity: 1;
       transform: translate(1.5px, -1.5px);
     }
-    .cv__back:hover {
-      color: var(--ink) !important;
-    }
   }
   @media (prefers-reduced-motion: reduce) {
     .cv a,
@@ -383,15 +379,10 @@ const ext = (h: string) => /^https?:/.test(h);
   }
   .cv__bar {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
     margin-bottom: 56px;
     font-size: 13px;
-  }
-  .cv__back {
-    background: none !important;
-    color: var(--mute) !important;
-    transition: color 0.2s ease;
   }
   .cv__print {
     font: inherit;
