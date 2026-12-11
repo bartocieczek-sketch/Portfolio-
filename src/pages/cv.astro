@@ -319,6 +319,9 @@ const ext = (h: string) => /^https?:/.test(h);
     from {
       opacity: 0;
     }
+    to {
+      opacity: 1;
+    }
   }
   @keyframes cv-in {
     from {
@@ -573,10 +576,14 @@ const ext = (h: string) => /^https?:/.test(h);
     font-weight: 500;
     color: var(--ink);
   }
+  /* same 4-column grid as Skills, so Interests lines up with the 2nd column */
   .cv__pair {
     display: grid;
-    grid-template-columns: 300px 1fr;
-    gap: 48px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 32px;
+  }
+  .cv__pair > div:last-child {
+    grid-column: 2 / -1;
   }
   @media (max-width: 809px) {
     .cv {
@@ -596,6 +603,9 @@ const ext = (h: string) => /^https?:/.test(h);
     .cv__pair {
       grid-template-columns: 1fr;
       gap: 16px;
+    }
+    .cv__pair > div:last-child {
+      grid-column: auto;
     }
     .cv__skills {
       grid-template-columns: 1fr 1fr;
