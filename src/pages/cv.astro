@@ -249,6 +249,7 @@ const ext = (h: string) => /^https?:/.test(h);
         <ul class="cv__plain">{interests.map(([h, d]) => <li><strong>{h}</strong>{d && ` (${d})`}</li>)}</ul>
       </div>
     </section>
+    <p class="cv__gdpr">I agree to the processing of personal data provided in this document for realising the recruitment process pursuant to the Personal Data Protection Act of 10 May 2018 (Journal of Laws 2018, item 1000) and in agreement with Regulation (EU) 2016/679 of the European Parliament and of the Council of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation).</p>
   </main>
   <script is:inline>
     // Text arrives on open: what is on screen rises in, staggered; the rest
@@ -257,7 +258,7 @@ const ext = (h: string) => /^https?:/.test(h);
       var cv = document.querySelector('.cv');
       if (!cv || !('IntersectionObserver' in window)) return;
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) cv.classList.add('cv--calm');
-      var els = cv.querySelectorAll('.cv__sec, .cv__bar, .cv__photo, .cv__name, .cv__role, .cv__contact li, .cv__label, .cv__row, .cv__skills > div, .cv__pair > div');
+      var els = cv.querySelectorAll('.cv__sec, .cv__bar, .cv__photo, .cv__name, .cv__role, .cv__contact li, .cv__label, .cv__row, .cv__skills > div, .cv__pair > div, .cv__gdpr');
       cv.classList.add('cv--in');
       var vh = innerHeight, i = 0;
       var io = new IntersectionObserver(function (es) {
@@ -304,14 +305,14 @@ const ext = (h: string) => /^https?:/.test(h);
   }
   /* Links: quiet grey hairline at rest, an ink line draws in from the left on hover */
   /* Arrival: rise + unblur, strong ease-out, staggered via --d */
-  .cv--in :is(.cv__bar, .cv__photo, .cv__name, .cv__role, .cv__contact li, .cv__label, .cv__row, .cv__skills > div, .cv__pair > div) {
+  .cv--in :is(.cv__bar, .cv__photo, .cv__name, .cv__role, .cv__contact li, .cv__label, .cv__row, .cv__skills > div, .cv__pair > div, .cv__gdpr) {
     opacity: 0;
   }
-  .cv--in :is(.cv__bar, .cv__photo, .cv__name, .cv__role, .cv__contact li, .cv__label, .cv__row, .cv__skills > div, .cv__pair > div).is-in {
+  .cv--in :is(.cv__bar, .cv__photo, .cv__name, .cv__role, .cv__contact li, .cv__label, .cv__row, .cv__skills > div, .cv__pair > div, .cv__gdpr).is-in {
     animation: cv-in 0.9s var(--ease-out) var(--d, 0ms) both;
   }
   /* Reduced motion: same order, opacity only, shorter */
-  .cv--calm.cv--in :is(.cv__bar, .cv__photo, .cv__name, .cv__role, .cv__contact li, .cv__label, .cv__row, .cv__skills > div, .cv__pair > div).is-in {
+  .cv--calm.cv--in :is(.cv__bar, .cv__photo, .cv__name, .cv__role, .cv__contact li, .cv__label, .cv__row, .cv__skills > div, .cv__pair > div, .cv__gdpr).is-in {
     animation: cv-fade 0.4s ease var(--d, 0ms) both;
   }
   @keyframes cv-fade {
@@ -448,6 +449,13 @@ const ext = (h: string) => /^https?:/.test(h);
     padding: 0;
     text-align: right;
     font-size: 14px;
+  }
+  .cv__gdpr {
+    max-width: 640px;
+    margin: 8px 0 0;
+    font-size: 10px;
+    line-height: 1.5;
+    color: var(--mute);
   }
   .cv__sec {
     position: relative;
@@ -607,7 +615,7 @@ const ext = (h: string) => /^https?:/.test(h);
     .cv__bar {
       display: none;
     }
-    .cv--in :is(.cv__bar, .cv__photo, .cv__name, .cv__role, .cv__contact li, .cv__label, .cv__row, .cv__skills > div, .cv__pair > div) {
+    .cv--in :is(.cv__bar, .cv__photo, .cv__name, .cv__role, .cv__contact li, .cv__label, .cv__row, .cv__skills > div, .cv__pair > div, .cv__gdpr) {
       opacity: 1 !important;
       transform: none !important;
       filter: none !important;
@@ -630,6 +638,11 @@ const ext = (h: string) => /^https?:/.test(h);
     }
     .cv__sec {
       padding: 20px 0;
+    }
+    .cv__gdpr {
+      max-width: none;
+      font-size: 6.5pt;
+      break-inside: avoid;
     }
   }
 </style>
