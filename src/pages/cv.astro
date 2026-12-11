@@ -1,0 +1,490 @@
+---
+// CV, set from the Figma "CV_bartocieczek_122026_v4" as a live page (real
+// text, links that work, prints to a clean A4 PDF)
+import Base from '../layouts/Base.astro';
+import glyphs from '../lib/monogram-b.json';
+export const prerender = true;
+
+const logo = (id: string) => `https://cdn.sanity.io/images/jf65lv25/production/${id}?w=104&h=104&fit=crop&auto=format`;
+const [bPath, bBox] = glyphs.g.B as [string, number[], number];
+const bView = `${bBox[0] - 120} ${-bBox[3] - 120} ${bBox[2] - bBox[0] + 240} ${bBox[3] - bBox[1] + 240}`;
+
+type Item = { name: string; href: string; tag?: string; text: string };
+type Job = {
+  role: string;
+  company: string;
+  href: string;
+  period: string;
+  logo?: string;
+  mono?: boolean;
+  intro: string;
+  items?: Item[];
+};
+
+const jobs: Job[] = [
+  {
+    role: 'Senior Web Designer',
+    company: 'GRAFIT',
+    href: 'https://www.grafit.agency/',
+    period: '2026 - Present',
+    logo: logo('9399f0b0585ba407954ba024f0de03628b1b390e-1440x1440.png'),
+    intro:
+      'As a Senior Web Designer at GRAFIT, a Webflow agency for B2B tech companies, I design high-end websites for SaaS and AI products, from art direction and branding to design systems and developer handoff. AI is part of my daily workflow: research, concept exploration, AI-assisted prototyping and automating production work.',
+    items: [
+      { name: 'Viktor.com', href: 'https://viktor.com/', tag: 'AI agent', text: 'I designed the website for Viktor, an AI coworker that lives in Slack and Microsoft Teams, turning a complex AI product into a clear story with product showcases and a scalable design system.' },
+      { name: 'Oneleet', href: 'https://oneleet.com/', tag: 'Security & AI', text: 'I worked on web design for a YC-backed security and compliance platform (SOC 2, ISO 27001, HIPAA), including pages for its AI features such as automated security questionnaires.' },
+      { name: 'MustakbalCT', href: '/case-mustakbal', tag: 'Clean energy', text: 'I created the art direction, branding and website for a renewable energy company building solar plants and energy storage across Jordan, Oman and Egypt, using AI for moodboards and visual exploration.' },
+    ],
+  },
+  {
+    role: 'Young Jury Member',
+    company: 'Awwwards',
+    href: 'https://www.awwwards.com/',
+    period: '2025 - Present',
+    logo: logo('80e489eb78acde9393eaf2aedb22e2977aec6afb-225x225.png'),
+    intro: 'As a member of the Awwwards Young Jury I review and score websites for design, usability, creativity and content.',
+  },
+  {
+    role: 'UI Designer',
+    company: 'FlyingBisons',
+    href: 'https://flyingbisons.com/',
+    period: 'Nov 2023 - Present',
+    logo: logo('3af856b477b026592ac203dbf4cd1279bacc7467-264x264.jpg'),
+    intro:
+      'As a UI Designer at FlyingBisons I am mainly responsible for the visual layer of desktop projects, mobile applications as well as creating and developing design systems. I work on local projects as well as projects targeting the Saudi market.',
+    items: [
+      { name: 'KFC', href: 'https://kfc.pl/', tag: 'QSR', text: 'I work on the development and maintenance of KFC’s digital products for several markets, including kiosks, the mobile app, website and the ordering system, while ensuring consistency and growth of the design system.' },
+      { name: 'Żappka app', href: 'https://www.zabka.pl/aplikacja-zappka/', tag: 'FMCG', text: 'I worked with the Lite eCommerce team on the Żappka application, contributing to features such as transferring Żapps, scanning qr code page, product tiles, product detail views, and the design system.' },
+      { name: 'CX Saudi', href: 'https://cxa.sa/', tag: 'Customer Experience', text: 'I created the visual style and overall design direction for CX Saudi, including the full UI and the end-to-end purchase flow.' },
+      { name: 'Dolina Noteci app', href: '', tag: 'FMCG', text: 'I was responsible for the UI, visual direction, and design system of the Dolina Noteci e-commerce application.' },
+      { name: 'Lecco', href: '', tag: 'Automotive', text: 'For Lecco, I designed the UI of an automotive platform, focusing on intuitiveness, visual consistency, and user-friendly interface.' },
+      { name: 'Saudi Project NDA', href: '', tag: 'Telecom', text: 'I developed a comprehensive design system, including detailed documentation and an efficient handoff process for developers, for one of the biggest Saudi telecoms spread across multiple countries.' },
+    ],
+  },
+  {
+    role: 'Freelance Graphic Designer',
+    company: 'bartocieczek.com',
+    href: '/',
+    period: 'Jan 2019 - Present',
+    mono: true,
+    intro:
+      'As a freelance graphic designer, I’ve worked on projects ranging from small websites to complex web applications. I’ve also worked on brand identities, logo designs and print materials.',
+    items: [
+      { name: 'Panenka FM', href: '/case-panenkafm', tag: 'Gaming AI', text: 'For Panenka Football Manager, I developed over 10 features and created the visual identity, comprehensive design system, and game design, enhancing the product’s coherence and user experience.' },
+      { name: 'Comfy AI', href: '/case-comfy-ai', tag: 'AI software house', text: 'I designed and built in Framer a minimal, editorial website for an AI-focused software house.' },
+      { name: 'Dirtverse', href: '/case-dirt', tag: 'Creative platform', text: 'Framer development with custom code components and CMS-driven layouts for a creative ecosystem for real-world brands.' },
+      { name: 'FliteDeck', href: '/case-flitedeck', tag: 'Smart cycling', text: 'Framer website with Shopify integration for a connected smart cockpit for bikes.' },
+    ],
+  },
+  {
+    role: 'Art Director',
+    company: 'MORE.',
+    href: 'https://www.more.marketing/',
+    period: 'Jun 2022 - Nov 2023',
+    logo: logo('7eb6bf3f43af760b311fddb9a4099c267ec4277b-268x268.jpg'),
+    intro:
+      'At MORE. as Art Director and Designer, I designed and developed all the visual assets for clients, including website and mobile UI/UX designs, animations, and branding identity. I was creating key visuals, brainstorming campaign ideas and handling all design work, collaborating with marketing and advertising teams to maintain brand consistency across campaigns and ensure a cohesive brand identity.',
+    items: [
+      { name: 'MORE.', href: 'https://www.more.marketing/', text: 'I completely redesigned and changed the way MORE will now communicate. I created a brand identity with new image definitions, brand guide and website design that fit the new brand values and target audience. This resulted in an increased customer base and increased revenue.' },
+      { name: 'cleanfrog', href: 'https://www.cleanfrog.de/', text: 'I completely redesigned the UX and UI of the website, which increased the number of leads and the time on the site, while reducing the bounce rate from 70% to <40%.' },
+      { name: 'Sanders Imagetools', href: 'https://www.imagetools.com/en', text: 'I unified the UX and UI of the ecommerce website which provides advertising items for events.' },
+    ],
+  },
+  {
+    role: 'Digital Media Specialist',
+    company: 'WeKnowMedia',
+    href: 'https://www.wkm-global.com/',
+    period: 'Sep 2020 - Jun 2022',
+    logo: logo('983c73f7e302d16b2584ef104f5de1c5743cc9a3-264x264.jpg'),
+    intro:
+      'At WeKnowMedia as Digital Media Specialist, I was responsible for creating marketing campaigns for leading IoT industry brands, reports and whitepapers, including email newsletter design and coding, social media campaigns and advertising banners. I was maintaining portals such as IoT Now, VanillaPlus and TrendingTech with an audience of 60+ thousand users per month. We worked with clients such as Nokia, Fibocom, Sierra Wireless, Beecham Research and more. Notable projects:',
+    items: [
+      { name: 'IoT World Map', href: 'https://www.iot-now.com/world-of-iot/', text: 'Together with the team we designed a platform which connects technology providers and investors to find IoT solutions for companies, with an animated graph divided into sectors of IoT where solution seekers can find the right provider. I was responsible for the website and graph design, with animations and their optimization.' },
+      { name: 'IoT Whitebook', href: 'https://iotwhitebook.com/', text: 'I refreshed the brand identity and created the UX and UI, including the animation, for a website where you can find all the IoT industry reports.' },
+      { name: 'IoT Webinars', href: 'https://webinars.iot-now.com/', text: 'I created a platform for IoT webinars, starting with the UX to establish a good structure, then the UI to bring platform awareness and achieve business goals.' },
+    ],
+  },
+];
+
+const education = [
+  {
+    title: 'Zespół Szkół im. W. Witosa w Suchej Beskidzkiej',
+    sub: 'High School Diploma, IT Specialist',
+    period: 'Jun 2016 - Jun 2020',
+    logo: '/cv/school.png',
+    text: 'During my education, I learned how graphics programs work, what computer graphics is and how to solve problems with graphics. At this stage I started modeling in 3D programs, exploring animation and 2D graphics. Later it turned into a passion and an avocation.',
+  },
+  {
+    title: 'Interaction Designer',
+    sub: 'Design Practice',
+    period: 'Jun 2023',
+    logo: '/cv/design-practice.png',
+    text: 'During this course I expanded my knowledge of interaction and prototyping, acquired new skills and became more confident in programs such as Adobe After Effects and Principle.',
+  },
+  {
+    title: 'Digital Designer',
+    href: 'https://credsverse.com/credentials/38af06a0-bc57-4a58-864a-7b7173471787',
+    sub: 'Design Practice',
+    period: 'Jul 2022',
+    logo: '/cv/design-practice.png',
+    text: 'I learned how to create even better interfaces and how to systematize my work. I learned how to carry out UX methods, how to approach design and, later, handoff even better.',
+  },
+];
+
+const skills: [string, string[]][] = [
+  ['Soft skills', ['Collaboration, Teamwork', 'Project Management', 'Strategic Thinking', 'Problem Solving', 'Work under time pressure', 'Willingness to learn and self-development', 'Kindness and positive attitude towards people']],
+  ['UX', ['Wireframes', 'User Research', 'User Journeys', 'Competitive Analysis', 'Personas', 'Usability Testing', 'Concept Testing', 'Sitemaps', 'Interviews & Surveys', 'Prototyping']],
+  ['Design', ['Interaction Design', 'Moodboards', 'Art Direction', 'Brand Identity', 'Design Systems', 'User-Centered Design', 'User Interface Design']],
+  ['AI', ['AI Workflows', 'AI Prototyping', 'Generative UI', 'Prompt Design', 'Designing AI Products', 'AI-assisted Coding', 'Automation']],
+];
+
+const languages: [string, string][] = [['Polish', 'native'], ['English', 'B1'], ['German', 'A1']];
+const interests: [string, string][] = [
+  ['Gaming', 'RPG, Hack & Slash, Action, FPS'],
+  ['Music', 'pop, rap, techno, drill, folk'],
+  ['Eating', 'pork chop with potatoes <3, Polish cuisine, Italian cuisine'],
+  ['Films', 'horror movies, comedies, series'],
+  ['Norse mythology', ''],
+  ['Middle Ages', ''],
+];
+const ext = (h: string) => /^https?:/.test(h);
+---
+
+<Base title="CV – Bart Ocieczek" description="Bart Ocieczek, Digital Designer & Developer: experience, education and skills.">
+  <main class="cv">
+    <div class="cv__bar">
+      <a href="/" class="cv__back">← bartocieczek.com</a>
+      <button type="button" class="cv__print" onclick="window.print()">Download PDF</button>
+    </div>
+
+    <header class="cv__head">
+      <div class="cv__me">
+        <img class="cv__photo" src="/cv/photo.png" alt="Bart Ocieczek" width="94" height="94" />
+        <div>
+          <h1 class="cv__name"><span class="cv__cap">B</span>art <span class="cv__cap">O</span>cieczek</h1>
+          <p class="cv__role">Digital designer &amp; developer</p>
+        </div>
+      </div>
+      <ul class="cv__contact">
+        <li><a href="https://bartocieczek.com/">bartocieczek.com</a></li>
+        <li><a href="mailto:bartocieczek@gmail.com">bartocieczek@gmail.com</a></li>
+        <li>Krakow, Poland</li>
+      </ul>
+    </header>
+
+    <section class="cv__sec">
+      <h2 class="cv__label">Experience</h2>
+      {jobs.map((j) => (
+        <article class="cv__row">
+          <div class="cv__who">
+            {j.mono ? (
+              <span class="cv__logo cv__logo--mono" aria-hidden="true">
+                <svg viewBox={bView}><path transform="scale(1,-1)" d={bPath} fill="currentColor" /></svg>
+              </span>
+            ) : (
+              <img class="cv__logo" src={j.logo} alt="" width="52" height="52" loading="lazy" />
+            )}
+            <div>
+              <h3 class="cv__title">{j.role}</h3>
+              <a class="cv__org" href={j.href} target={ext(j.href) ? '_blank' : undefined} rel={ext(j.href) ? 'noopener' : undefined}>{j.company}</a>
+              <p class="cv__when">{j.period}</p>
+            </div>
+          </div>
+          <div class="cv__what">
+            <p>{j.intro}</p>
+            {j.items && (
+              <ul class="cv__list">
+                {j.items.map((it) => (
+                  <li>
+                    {it.href ? (
+                      <a href={it.href} target={ext(it.href) ? '_blank' : undefined} rel={ext(it.href) ? 'noopener' : undefined}>{it.name}</a>
+                    ) : (
+                      <strong>{it.name}</strong>
+                    )}
+                    {' '}<span>- {it.tag ? `(${it.tag}) ` : ''}{it.text}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </article>
+      ))}
+    </section>
+
+    <section class="cv__sec">
+      <h2 class="cv__label">Education</h2>
+      {education.map((e) => (
+        <article class="cv__row">
+          <div class="cv__who">
+            <img class="cv__logo" src={e.logo} alt="" width="52" height="52" loading="lazy" />
+            <div>
+              <h3 class="cv__title">{e.href ? <a href={e.href} target="_blank" rel="noopener">{e.title}</a> : e.title}</h3>
+              <p class="cv__when">{e.sub}</p>
+              <p class="cv__when">{e.period}</p>
+            </div>
+          </div>
+          <div class="cv__what"><p>{e.text}</p></div>
+        </article>
+      ))}
+    </section>
+
+    <section class="cv__sec">
+      <h2 class="cv__label">Skills</h2>
+      <div class="cv__skills">
+        {skills.map(([h, list]) => (
+          <div>
+            <h3 class="cv__title">{h}</h3>
+            <ul class="cv__plain">{list.map((s) => <li>{s}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="cv__sec cv__pair">
+      <div>
+        <h2 class="cv__label">Languages</h2>
+        <ul class="cv__plain">{languages.map(([l, lv]) => <li><strong>{l}</strong> ({lv})</li>)}</ul>
+      </div>
+      <div>
+        <h2 class="cv__label">Interests</h2>
+        <ul class="cv__plain">{interests.map(([h, d]) => <li><strong>{h}</strong>{d && ` (${d})`}</li>)}</ul>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .cv {
+    --ink: #111;
+    --mute: #757575;
+    --rule: #e6e6e6;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 40px 48px 120px;
+    background: #fff;
+    color: var(--ink);
+    font-family: var(--font-head);
+    font-size: 15px;
+    line-height: 1.5;
+    letter-spacing: -0.005em;
+  }
+  .cv a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+  }
+  .cv__bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 56px;
+    font-size: 13px;
+  }
+  .cv__back {
+    text-decoration: none !important;
+    color: var(--mute) !important;
+  }
+  .cv__print {
+    font: inherit;
+    font-size: 13px;
+    color: #fff;
+    background: var(--ink);
+    border: 0;
+    border-radius: 999px;
+    padding: 9px 16px;
+    cursor: pointer;
+    transition: transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .cv__print:active {
+    transform: scale(0.97);
+  }
+  .cv__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding-bottom: 56px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .cv__me {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+  .cv__photo {
+    width: 94px;
+    height: 94px;
+    border-radius: 26px;
+    object-fit: cover;
+    display: block;
+  }
+  .cv__name {
+    margin: 0;
+    font-size: 44px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .cv__cap {
+    font-family: 'Emeritus Display', var(--font-head);
+    font-weight: 400;
+    font-size: 1.12em;
+    letter-spacing: 0;
+    margin-right: 0.02em;
+  }
+  .cv__role {
+    margin: 10px 0 0;
+    color: var(--mute);
+  }
+  .cv__contact {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    text-align: right;
+    font-size: 14px;
+  }
+  .cv__sec {
+    padding: 48px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .cv__sec:last-child {
+    border-bottom: 0;
+  }
+  .cv__label {
+    margin: 0 0 32px;
+    font-size: 13px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--mute);
+  }
+  .cv__row {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 48px;
+    padding: 0 0 40px;
+  }
+  .cv__row:last-child {
+    padding-bottom: 0;
+  }
+  .cv__who {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .cv__logo {
+    flex: none;
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    object-fit: cover;
+    display: block;
+    background: #f2f2f2;
+  }
+  .cv__logo--mono {
+    background: var(--ink);
+    color: #fff;
+    display: grid;
+    place-items: center;
+  }
+  .cv__logo--mono svg {
+    width: 30px;
+    height: 30px;
+  }
+  .cv__title {
+    margin: 2px 0 4px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .cv__org {
+    color: var(--mute) !important;
+  }
+  .cv__when {
+    margin: 0;
+    color: var(--mute);
+  }
+  .cv__what p {
+    margin: 0;
+  }
+  .cv__list {
+    margin: 16px 0 0;
+    padding: 0 0 0 18px;
+    display: grid;
+    gap: 8px;
+  }
+  .cv__list span {
+    color: var(--mute);
+  }
+  .cv__list strong {
+    font-weight: 500;
+  }
+  .cv__skills {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 32px;
+  }
+  .cv__plain {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    color: var(--mute);
+  }
+  .cv__plain strong {
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .cv__pair {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 48px;
+  }
+  @media (max-width: 809px) {
+    .cv {
+      padding: 24px 20px 80px;
+    }
+    .cv__head {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .cv__contact {
+      text-align: left;
+    }
+    .cv__name {
+      font-size: 34px;
+    }
+    .cv__row,
+    .cv__pair {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .cv__skills {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  /* printed (Download PDF): A4, no screen chrome, entries never split */
+  @media print {
+    @page {
+      size: A4;
+      margin: 14mm;
+    }
+    .cv {
+      padding: 0;
+      max-width: none;
+      font-size: 9.5pt;
+    }
+    .cv__bar {
+      display: none;
+    }
+    .cv__row,
+    .cv__skills > div {
+      break-inside: avoid;
+    }
+    .cv__head {
+      padding-bottom: 20px;
+    }
+    .cv__sec {
+      padding: 20px 0;
+    }
+  }
+</style>
