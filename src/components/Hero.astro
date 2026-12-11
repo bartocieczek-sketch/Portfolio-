@@ -188,9 +188,11 @@ const LAPS = 3;
       });
       // the column starts rising just behind the letters as they fly up
       // (read off the timeline), while the curtain fades away over it
+      // hand over only once the last letter has flown out of its mask
+      var GONE = still ? LEAVE + 300 : LEAVE + Math.max(0, letters.length - 1) * 20 + 560;
       var watch = function () {
         if (done) return;
-        if (Number(a.currentTime) >= LEAVE + 140 || a.playState === 'finished') finish();
+        if (Number(a.currentTime) >= GONE || a.playState === 'finished') finish();
         else requestAnimationFrame(watch);
       };
       requestAnimationFrame(watch);
@@ -639,7 +641,7 @@ const LAPS = 3;
   /* Texts come in once the covers have landed: the side rows roll up into
      place one after another, the corner texts rise in */
   .vh__col {
-    transition: opacity 0.6s var(--ease-out), transform 0.7s var(--ease-out);
+    transition: opacity 0.6s var(--ease-out), transform 0.7s var(--ease-out), filter 0.6s var(--ease-out);
   }
   .vh__tags {
     transition-delay: 40ms;
@@ -658,10 +660,11 @@ const LAPS = 3;
   :global(html.is-arriving:not(.is-settling)) .vh__col {
     opacity: 0;
     transform: translateY(10px);
+    filter: blur(6px);
   }
   .vh__intro > *,
   .vh__hint {
-    transition: opacity 0.6s var(--ease-out), transform 0.7s var(--ease-out);
+    transition: opacity 0.6s var(--ease-out), transform 0.7s var(--ease-out), filter 0.6s var(--ease-out);
   }
   .vh__intro > :nth-child(2) {
     transition-delay: 50ms;
@@ -672,15 +675,17 @@ const LAPS = 3;
   :global(html.is-arriving:not(.is-settling)) :is(.vh__intro > *, .vh__hint) {
     opacity: 0;
     transform: translateY(16px);
+    filter: blur(6px);
   }
   /* the nav stays out while the covers rise, then comes in together with
      the project details (same curve and timing, no stagger of its own) */
   :global(.nav) {
-    transition: opacity 0.6s var(--ease-out), transform 0.7s var(--ease-out);
+    transition: opacity 0.6s var(--ease-out), transform 0.7s var(--ease-out), filter 0.6s var(--ease-out);
   }
   :global(html.is-arriving:not(.is-settling) .nav) {
     opacity: 0;
     transform: translateY(-10px);
+    filter: blur(6px);
     pointer-events: none;
   }
   :global(html.is-arriving) .vh__pill img {
