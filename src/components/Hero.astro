@@ -639,46 +639,46 @@ const LAPS = 3;
   /* Texts come in once the covers have landed: the side rows roll up into
      place one after another, the corner texts rise in */
   .vh__col {
-    transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out);
+    transition: opacity 0.6s var(--ease-out), transform 0.7s var(--ease-out);
   }
   .vh__tags {
-    transition-delay: 70ms;
+    transition-delay: 40ms;
   }
   .vh__names {
-    transition-delay: 140ms;
+    transition-delay: 80ms;
   }
   .vh__year {
-    transition-delay: 210ms;
+    transition-delay: 120ms;
   }
   /* the hairline draws out from the middle as the covers land; the details
      rise in under it */
-  :global(html.is-arriving) .vh__line {
+  :global(html.is-arriving:not(.is-settling)) .vh__line {
     transform: scaleX(0);
   }
-  :global(html.is-arriving) .vh__col {
+  :global(html.is-arriving:not(.is-settling)) .vh__col {
     opacity: 0;
     transform: translateY(10px);
   }
   .vh__intro > *,
   .vh__hint {
-    transition: opacity 0.8s var(--ease-out), transform 0.9s var(--ease-out);
+    transition: opacity 0.6s var(--ease-out), transform 0.7s var(--ease-out);
   }
   .vh__intro > :nth-child(2) {
-    transition-delay: 80ms;
+    transition-delay: 50ms;
   }
   .vh__hint {
-    transition-delay: 160ms;
+    transition-delay: 100ms;
   }
-  :global(html.is-arriving) :is(.vh__intro > *, .vh__hint) {
+  :global(html.is-arriving:not(.is-settling)) :is(.vh__intro > *, .vh__hint) {
     opacity: 0;
     transform: translateY(16px);
   }
   /* the nav stays out while the covers rise, then comes in together with
      the project details (same curve and timing, no stagger of its own) */
   :global(.nav) {
-    transition: opacity 0.8s var(--ease-out), transform 0.9s var(--ease-out);
+    transition: opacity 0.6s var(--ease-out), transform 0.7s var(--ease-out);
   }
-  :global(html.is-arriving .nav) {
+  :global(html.is-arriving:not(.is-settling) .nav) {
     opacity: 0;
     transform: translateY(-10px);
     pointer-events: none;
@@ -1320,7 +1320,7 @@ const LAPS = 3;
       arriving = false;
       arriveAt = -1;
       hero.classList.add('is-entering');
-      root.classList.remove('is-arriving');
+      root.classList.remove('is-arriving', 'is-settling');
       window.setTimeout(() => hero.classList.remove('is-entering'), 1300);
     };
     if (arriving) {
@@ -1351,6 +1351,9 @@ const LAPS = 3;
             return;
           }
           arriveAt = performance.now();
+          // texts and nav come in while the covers are still settling (the
+          // quint ease-out has them nearly in place by then)
+          window.setTimeout(() => root.classList.add('is-settling'), ARRIVE_MS * 0.5);
           window.setTimeout(endArrival, ARRIVE_MS + ARRIVE_STAGGER * 6);
         };
         requestAnimationFrame(go);
