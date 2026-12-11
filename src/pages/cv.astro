@@ -251,6 +251,33 @@ const ext = (h: string) => /^https?:/.test(h);
       </div>
     </section>
   </main>
+  <script is:inline>
+    // Text arrives on open: what is on screen rises in, staggered; the rest
+    // reveals as it scrolls into view. Without JS everything is just visible.
+    (function () {
+      var cv = document.querySelector('.cv');
+      if (!cv || matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+      var els = cv.querySelectorAll('.cv__bar, .cv__photo, .cv__name, .cv__role, .cv__contact li, .cv__label, .cv__row, .cv__skills > div, .cv__pair > div');
+      cv.classList.add('cv--in');
+      var vh = innerHeight, i = 0;
+      var io = new IntersectionObserver(function (es) {
+        var k = 0;
+        es.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          e.target.style.setProperty('--d', k++ * 70 + 'ms');
+          e.target.classList.add('is-in');
+          io.unobserve(e.target);
+        });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      els.forEach(function (el) {
+        if (el.getBoundingClientRect().top < vh) {
+          el.style.setProperty('--d', 80 + i++ * 60 + 'ms');
+          requestAnimationFrame(function () { el.classList.add('is-in'); });
+        } else io.observe(el);
+      });
+      addEventListener('beforeprint', function () { els.forEach(function (el) { el.classList.add('is-in'); }); });
+    })();
+  </script>
 </Base>
 
 <style>
@@ -276,6 +303,21 @@ const ext = (h: string) => /^https?:/.test(h);
     color: #fff;
   }
   /* Links: quiet grey hairline at rest, an ink line draws in from the left on hover */
+  /* Arrival: rise + unblur, strong ease-out, staggered via --d */
+  .cv--in :is(.cv__bar, .cv__photo, .cv__name, .cv__role, .cv__contact li, .cv__label, .cv__row, .cv__skills > div, .cv__pair > div) {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(4px);
+    transition:
+      opacity 0.7s var(--ease-out) var(--d, 0ms),
+      transform 0.9s var(--ease-out) var(--d, 0ms),
+      filter 0.7s var(--ease-out) var(--d, 0ms);
+  }
+  .cv--in .is-in {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
   .cv a {
     color: inherit;
     text-decoration: none;
@@ -527,6 +569,11 @@ const ext = (h: string) => /^https?:/.test(h);
     }
     .cv__bar {
       display: none;
+    }
+    .cv--in :is(.cv__bar, .cv__photo, .cv__name, .cv__role, .cv__contact li, .cv__label, .cv__row, .cv__skills > div, .cv__pair > div) {
+      opacity: 1 !important;
+      transform: none !important;
+      filter: none !important;
     }
     .cv a {
       background: none;
