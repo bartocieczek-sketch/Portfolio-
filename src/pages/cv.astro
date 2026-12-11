@@ -561,10 +561,12 @@ const ext = (h: string) => /^https?:/.test(h);
   .cv__list strong {
     font-weight: 500;
   }
+  /* Skills and Languages/Interests share the experience row grid:
+     first column under the role column, the rest under the descriptions */
   .cv__skills {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 32px;
+    grid-template-columns: 300px repeat(3, 1fr);
+    gap: 32px 48px;
   }
   .cv__plain {
     list-style: none;
@@ -579,11 +581,8 @@ const ext = (h: string) => /^https?:/.test(h);
   /* same 4-column grid as Skills, so Interests lines up with the 2nd column */
   .cv__pair {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 32px;
-  }
-  .cv__pair > div:last-child {
-    grid-column: 2 / -1;
+    grid-template-columns: 300px 1fr;
+    gap: 48px;
   }
   @media (max-width: 809px) {
     .cv {
@@ -603,9 +602,6 @@ const ext = (h: string) => /^https?:/.test(h);
     .cv__pair {
       grid-template-columns: 1fr;
       gap: 16px;
-    }
-    .cv__pair > div:last-child {
-      grid-column: auto;
     }
     .cv__skills {
       grid-template-columns: 1fr 1fr;
