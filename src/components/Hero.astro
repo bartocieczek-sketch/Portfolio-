@@ -673,6 +673,16 @@ const LAPS = 3;
     opacity: 0;
     transform: translateY(16px);
   }
+  /* the nav stays out while the covers rise, then comes in together with
+     the project details (same curve and timing, no stagger of its own) */
+  :global(.nav) {
+    transition: opacity 0.8s var(--ease-out), transform 0.9s var(--ease-out);
+  }
+  :global(html.is-arriving .nav) {
+    opacity: 0;
+    transform: translateY(-10px);
+    pointer-events: none;
+  }
   :global(html.is-arriving) .vh__pill img {
     opacity: 0;
   }
