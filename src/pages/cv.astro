@@ -257,7 +257,7 @@ const ext = (h: string) => /^https?:/.test(h);
       var cv = document.querySelector('.cv');
       if (!cv || !('IntersectionObserver' in window)) return;
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) cv.classList.add('cv--calm');
-      var els = cv.querySelectorAll('.cv__bar, .cv__photo, .cv__name, .cv__role, .cv__contact li, .cv__label, .cv__row, .cv__skills > div, .cv__pair > div');
+      var els = cv.querySelectorAll('.cv__sec, .cv__bar, .cv__photo, .cv__name, .cv__role, .cv__contact li, .cv__label, .cv__row, .cv__skills > div, .cv__pair > div');
       cv.classList.add('cv--in');
       var vh = innerHeight, i = 0;
       var io = new IntersectionObserver(function (es) {
@@ -411,7 +411,6 @@ const ext = (h: string) => /^https?:/.test(h);
     align-items: center;
     gap: 24px;
     padding-bottom: 56px;
-    border-bottom: 1px solid var(--rule);
   }
   .cv__me {
     display: flex;
@@ -451,11 +450,37 @@ const ext = (h: string) => /^https?:/.test(h);
     font-size: 14px;
   }
   .cv__sec {
+    position: relative;
     padding: 48px 0;
-    border-bottom: 1px solid var(--rule);
   }
-  .cv__sec:last-child {
-    border-bottom: 0;
+  /* Divider above each section; draws in from the left on arrival */
+  .cv__sec::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 1px;
+    background: var(--rule);
+    transform-origin: left center;
+  }
+  .cv--in .cv__sec::before {
+    transform: scaleX(0);
+  }
+  .cv--in .cv__sec.is-in::before {
+    animation: cv-line 1.1s var(--ease-out) var(--d, 0ms) both;
+  }
+  .cv--calm.cv--in .cv__sec.is-in::before {
+    animation: cv-fade 0.4s ease var(--d, 0ms) both;
+    transform: none;
+  }
+  @keyframes cv-line {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
   }
   .cv__label {
     margin: 0 0 32px;
