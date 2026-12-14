@@ -636,19 +636,23 @@ const LAPS = 3;
     color: var(--text-primary);
   }
 
-  /* Texts come in once the covers have landed: the side rows roll up into
-     place one after another, the corner texts rise in */
+  /* Texts and nav come in as the carousel brakes, on the same quint glide
+     as its turn: a soft rise out of a blur, one after another */
+  :global(:root) {
+    --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+  }
   .vh__col {
-    transition: opacity 0.6s var(--ease-out), transform 0.7s var(--ease-out), filter 0.6s var(--ease-out);
+    transition: opacity 0.9s var(--ease-glide), transform 1.2s var(--ease-glide), filter 0.9s var(--ease-glide);
+    transition-delay: 60ms;
   }
   .vh__tags {
-    transition-delay: 40ms;
+    transition-delay: 120ms;
   }
   .vh__names {
-    transition-delay: 80ms;
+    transition-delay: 180ms;
   }
   .vh__year {
-    transition-delay: 120ms;
+    transition-delay: 240ms;
   }
   /* the hairline draws out from the middle as the covers land; the details
      rise in under it */
@@ -657,33 +661,36 @@ const LAPS = 3;
   }
   :global(html.is-arriving:not(.is-settling)) .vh__col {
     opacity: 0;
-    transform: translateY(10px);
-    filter: blur(6px);
+    transform: translateY(14px);
+    filter: blur(8px);
   }
   .vh__intro > *,
   .vh__hint {
-    transition: opacity 0.6s var(--ease-out), transform 0.7s var(--ease-out), filter 0.6s var(--ease-out);
+    transition: opacity 0.9s var(--ease-glide), transform 1.2s var(--ease-glide), filter 0.9s var(--ease-glide);
+  }
+  .vh__intro > * {
+    transition-delay: 160ms;
   }
   .vh__intro > :nth-child(2) {
-    transition-delay: 50ms;
+    transition-delay: 230ms;
   }
   .vh__hint {
-    transition-delay: 100ms;
+    transition-delay: 300ms;
   }
   :global(html.is-arriving:not(.is-settling)) :is(.vh__intro > *, .vh__hint) {
     opacity: 0;
-    transform: translateY(16px);
-    filter: blur(6px);
+    transform: translateY(20px);
+    filter: blur(8px);
   }
   /* the nav stays out while the covers rise, then comes in together with
      the project details (same curve and timing) */
   :global(.nav) {
-    transition: opacity 0.6s var(--ease-out), transform 0.7s var(--ease-out), filter 0.6s var(--ease-out);
+    transition: opacity 0.9s var(--ease-glide), transform 1.2s var(--ease-glide), filter 0.9s var(--ease-glide);
   }
   :global(html.is-arriving:not(.is-settling) .nav) {
     opacity: 0;
-    transform: translateY(-10px);
-    filter: blur(6px);
+    transform: translateY(12px);
+    filter: blur(8px);
     pointer-events: none;
   }
   :global(html.is-arriving) .vh__pill img {
@@ -1382,7 +1389,7 @@ const LAPS = 3;
           };
           requestAnimationFrame(blurTick);
           // texts and nav come in while the covers are still settling
-          window.setTimeout(() => root.classList.add('is-settling'), ARRIVE_MS * 0.5);
+          window.setTimeout(() => root.classList.add('is-settling'), ARRIVE_MS * 0.42);
           window.setTimeout(endArrival, ARRIVE_MS + ARRIVE_STAGGER * 6);
         };
         requestAnimationFrame(go);
