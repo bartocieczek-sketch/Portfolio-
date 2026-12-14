@@ -1389,7 +1389,7 @@ const LAPS = 3;
           };
           requestAnimationFrame(blurTick);
           // texts and nav come in while the covers are still settling
-          window.setTimeout(() => root.classList.add('is-settling'), ARRIVE_MS * 0.42);
+          window.setTimeout(() => root.classList.add('is-settling'), ARRIVE_MS * 0.62);
           window.setTimeout(endArrival, ARRIVE_MS + ARRIVE_STAGGER * 6);
         };
         requestAnimationFrame(go);
