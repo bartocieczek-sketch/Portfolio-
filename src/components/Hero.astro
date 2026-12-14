@@ -1309,12 +1309,15 @@ const LAPS = 3;
     }
 
     // ---------- Arrival ----------
-    // Covers start above the screen and stream down into the column, the lower
-    // ones first, each on a long ease-out so they glide to a stop. The speed of
-    // each cover feeds the same edge stretch as scrolling does.
-    const ARRIVE_MS = 1850;
+    // One full turn of the carousel: after the preloader the screen is empty,
+    // the cover one lap before the top one rises in from just under the
+    // screen, every project passes by once, and the column brakes to rest on
+    // the first. While it moves the covers blur with their speed.
+    const ARRIVE_MS = 2600;
     const ARRIVE_STAGGER = 70;
     let arriveAt = -1;
+    let arriveDist = 0;
+    let arriveFrom = -Infinity; // covers above this (layout top) stay hidden
     let arriving = root.classList.contains('is-arriving');
     // shown again without the falling arrival (back from a project, or from
     // another page): the lens eases in from flat
@@ -1353,7 +1356,31 @@ const LAPS = 3;
             requestAnimationFrame(go);
             return;
           }
+          const vh0 = window.innerHeight;
+          const tops = onScreen().map((p) => p.getBoundingClientRect().top);
+          const top = tops.length ? Math.min(...tops) : 0;
+          const lap = step * N;
+          arriveDist = vh0 - top + 24 + lap;
+          arriveFrom = top - lap - 1;
           arriveAt = performance.now();
+          // speed blur on the covers' canvas, from how fast the turn is going
+          const cv = hero.querySelector<HTMLCanvasElement>('[data-gl]');
+          let lastOff = arriveDist;
+          const blurTick = () => {
+            if (!cv) return;
+            if (!arriving || arriveAt < 0) {
+              cv.style.filter = '';
+              return;
+            }
+            const k = easeOutQuint(clamp((performance.now() - arriveAt) / ARRIVE_MS));
+            const off = arriveDist * (1 - k);
+            const sp = Math.abs(lastOff - off);
+            lastOff = off;
+            cv.style.filter = sp > 1 ? `blur(${Math.min(6, sp / 14).toFixed(2)}px)` : '';
+            if (k < 1) requestAnimationFrame(blurTick);
+            else cv.style.filter = '';
+          };
+          requestAnimationFrame(blurTick);
           // texts and nav come in while the covers are still settling
           window.setTimeout(() => root.classList.add('is-settling'), ARRIVE_MS * 0.5);
           window.setTimeout(endArrival, ARRIVE_MS + ARRIVE_STAGGER * 6);
@@ -1365,14 +1392,13 @@ const LAPS = 3;
     /** where a cover is in its fall: offset from its place, and k = 0..1 landed */
     const arrival = (r: DOMRect): { off: number; k: number } | null => {
       if (!arriving) return { off: 0, k: 1 };
-      const vh = window.innerHeight;
       if (arriveAt < 0) return null; // not started: keep hidden
-      // the column rises in from below, after the letters flying up: upper
-      // covers lead, lower ones follow
-      const order = clamp((r.top + r.height / 2) / vh, 0, 1.5);
-      const t = clamp((performance.now() - arriveAt - order * ARRIVE_STAGGER * 4) / ARRIVE_MS);
+      // the whole column turns as one piece; nothing above the cover that
+      // enters first is drawn, so the screen starts empty
+      if (r.top < arriveFrom) return null;
+      const t = clamp((performance.now() - arriveAt) / ARRIVE_MS);
       const k = easeOutQuint(t);
-      return { off: vh * 1.15 * (1 - k), k };
+      return { off: arriveDist * (1 - k), k };
     };
 
     // covers keep their length while moving (only the edge lens and the smear
