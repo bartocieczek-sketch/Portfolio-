@@ -177,6 +177,7 @@ const cfg = { K, PC, PR, rowOf: Object.fromEntries(covers.map((c, r) => [c.slug,
         named.forEach(function (k) {
           k.img.style.removeProperty('view-transition-name');
           k.img.style.removeProperty('view-transition-class');
+          k.img.style.removeProperty('border-radius');
         });
         named = [];
       };
@@ -217,6 +218,7 @@ const cfg = { K, PC, PR, rowOf: Object.fromEntries(covers.map((c, r) => [c.slug,
       // the covers that were on screen at home: each one's tile nearest the
       // middle takes its name; every other tile flies in from further out,
       // the nearest first
+      var rads = '';
       if (from) {
         (from.slugs || []).forEach(function (slug) {
           var best = null, bd = Infinity;
@@ -229,8 +231,27 @@ const cfg = { K, PC, PR, rowOf: Object.fromEntries(covers.map((c, r) => [c.slug,
           best.img.style.setProperty('view-transition-name', 'x-' + slug);
           best.img.style.setProperty('view-transition-class', 'xcov');
           best.el.classList.add('is-named');
+          // the snapshot is taken square; the transition rounds it, easing
+          // from the home pill's corners to this tile's (see global.css)
+          var r1 = parseFloat(getComputedStyle(best.img).borderTopLeftRadius) || 0;
+          var r0 = from.r0 && from.r0[slug] != null ? from.r0[slug] : r1;
+          rads += '::view-transition-image-pair(x-' + slug + '){--vr0:' + r0.toFixed(1) + 'px;--vr1:' + r1.toFixed(1) + 'px}';
+          best.img.style.borderRadius = '0';
           named.push(best);
         });
+        if (rads) {
+          var rs = document.createElement('style');
+          rs.textContent = rads;
+          document.head.appendChild(rs);
+          var back = function () {
+            named.forEach(function (k) { k.img.style.removeProperty('border-radius'); });
+          };
+          window.addEventListener('pagereveal', function (e) {
+            if (e.viewTransition) e.viewTransition.finished.finally(back);
+            else back();
+          }, { once: true });
+          setTimeout(back, 2500);
+        }
       }
       cells.forEach(function (k) {
         var d = Math.hypot(k.sx / (vw * 0.5), k.sy / (vh * 0.5));

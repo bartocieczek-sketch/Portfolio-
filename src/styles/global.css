@@ -993,6 +993,22 @@ html:active-view-transition-type(work)::view-transition-new(.xcov) {
   animation-delay: 0.3s;
   animation-fill-mode: both;
 }
+/* the flying covers are captured square; their rounding is drawn here and
+   eases from the home pill's corners to the tile's (values set per cover by
+   work.astro), on the same curve as the flight */
+html:active-view-transition-type(work)::view-transition-image-pair(.xcov) {
+  overflow: hidden;
+  border-radius: var(--vr1, 0);
+  animation: vt-work-rad 1.1s cubic-bezier(0.77, 0, 0.175, 1) both;
+}
+@keyframes vt-work-rad {
+  from {
+    border-radius: var(--vr0, 0);
+  }
+  to {
+    border-radius: var(--vr1, 0);
+  }
+}
 @keyframes vt-work-out {
   to {
     opacity: 0;

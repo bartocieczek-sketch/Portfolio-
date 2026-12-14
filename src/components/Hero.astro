@@ -820,12 +820,18 @@ const LAPS = 3;
         best.forEach(({ el }) => el.classList.add('is-opening', 'is-to-work-pill'));
         hero.classList.add('is-to-work');
         hero.querySelector<HTMLElement>('.nav')?.style.setProperty('view-transition-name', 'site-nav');
+        // the picture inside the pill flies (square, unclipped), so the
+        // rounding can be drawn by the transition itself and ease from the
+        // pill's corners to the tile's without a jump
+        const r0: Record<string, number> = {};
         best.forEach(({ el }, slug) => {
-          el.style.setProperty('view-transition-name', `x-${slug}`);
-          el.style.setProperty('view-transition-class', 'xcov');
+          const img = el.querySelector('img') || el;
+          img.style.setProperty('view-transition-name', `x-${slug}`);
+          img.style.setProperty('view-transition-class', 'xcov');
+          r0[slug] = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
         });
         try {
-          sessionStorage.setItem('vt-work', JSON.stringify({ mid, slugs: [...best.keys()] }));
+          sessionStorage.setItem('vt-work', JSON.stringify({ mid, slugs: [...best.keys()], r0 }));
         } catch {}
       }),
     );
@@ -835,7 +841,7 @@ const LAPS = 3;
       workAwayAt = -1;
       hero.classList.remove('is-to-work');
       hero.querySelectorAll<HTMLElement>('.is-to-work-pill').forEach((el) => el.classList.remove('is-opening', 'is-to-work-pill'));
-      hero.querySelectorAll<HTMLElement>('[data-media], .nav').forEach((el) => {
+      hero.querySelectorAll<HTMLElement>('[data-media], [data-media] img, .nav').forEach((el) => {
         el.style.removeProperty('view-transition-name');
         el.style.removeProperty('view-transition-class');
       });
