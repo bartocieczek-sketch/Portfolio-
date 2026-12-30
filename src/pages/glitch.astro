@@ -28,6 +28,9 @@ const socials: any[] = settings.socials ?? [];
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>Bart Ocieczek</title>
+    <script is:inline>
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('boot');
+    </script>
     <style is:global>
       /* nothing here on purpose: the page wears the browser's own defaults.
          Only the carousel and the glitches are styled. */
@@ -44,6 +47,40 @@ const socials: any[] = settings.socials ?? [];
       .fout.f2 { font-family: Arial, Helvetica, sans-serif; }
       .fout.f3 { font-family: Georgia, serif; font-style: italic; }
 
+      /* boot: a terminal on the left tries to load the site, then the page
+         types itself in, then the reel comes up */
+      .wrap {
+        display: grid;
+        grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+        gap: 24px;
+      }
+      .term {
+        position: sticky;
+        top: 8px;
+        height: calc(54vh - 24px);
+        overflow: hidden;
+        font: 11.5px/1.5 'Courier New', Courier, monospace;
+        color: #444;
+        border-right: 1px dashed #bbb;
+        padding-right: 12px;
+        display: flex;
+        flex-direction: column;
+      }
+      .term__head { color: #000; margin-bottom: 6px; }
+      .term__log { flex: 1; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+      .term__log div { white-space: pre-wrap; word-break: break-all; }
+      .term .ok { color: #070; }
+      .term .bad { color: #b00; }
+      .term .dim { color: #999; }
+      html.boot [data-b] { visibility: hidden; }
+      html.boot .reel { transform: translateY(102%); }
+      .typing { text-shadow: 1.5px 0 rgba(255, 0, 0, 0.6), -1.5px 0 rgba(0, 200, 255, 0.6); }
+      .cur::after { content: '\2588'; font-family: 'Courier New', monospace; animation: blink 0.5s steps(1) infinite; }
+      @keyframes blink { 50% { opacity: 0; } }
+      @media (max-width: 700px) {
+        .wrap { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+        .term { position: relative; top: 0; height: 120px; border-right: 0; border-bottom: 1px dashed #bbb; padding: 0 0 6px; }
+      }
       .err {
         font: 13px/1.4 'Courier New', Courier, monospace;
         color: #b00;
@@ -183,33 +220,36 @@ const socials: any[] = settings.socials ?? [];
       <filter id="only-gb"><feColorMatrix type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" /></filter>
     </svg>
 
-    <p class="err" data-err>Failed to load resource: /_astro/site.css (net::ERR_CONNECTION_RESET)</p>
+    <div class="wrap">
+    <aside class="term" aria-hidden="true"><div class="term__head" data-thead>Trying to load bartocieczek.com <span data-spin>|</span></div><div class="term__log" data-log></div></aside>
+    <main class="main" data-main>
+    <p class="err" data-b>Failed to load resource: /_astro/site.css (net::ERR_CONNECTION_RESET)</p>
 
-    <img src="/img/monogram-b.svg" alt="monogram-b.svg" width="170" height="48" />
+    <img data-b src="/img/monogram-b.svg" alt="monogram-b.svg" width="170" height="48" />
 
-    <h1><span class="fout" data-fout>Bart</span> <span class="fout" data-fout>Ocieczek</span></h1>
-    <p><b>{settings.role || 'Designer & Framer Developer'}</b></p>
-    {home.heroText && <p data-fout-p>{home.heroText}</p>}
+    <h1 data-b><span class="fout" data-fout>Bart</span> <span class="fout" data-fout>Ocieczek</span></h1>
+    <p data-b><b>{settings.role || 'Designer & Framer Developer'}</b></p>
+    {home.heroText && <p data-b>{home.heroText}</p>}
 
     <ul>
-      <li><a href="/work">Grid</a></li>
-      <li><a href="/about-me">About me</a></li>
-      <li><a href="/cv">CV</a></li>
-      {settings.callUrl && <li><a href={settings.callUrl}>Let's cooperate</a></li>}
+      <li data-b><a href="/work">Grid</a></li>
+      <li data-b><a href="/about-me">About me</a></li>
+      <li data-b><a href="/cv">CV</a></li>
+      {settings.callUrl && <li data-b><a href={settings.callUrl}>Let's cooperate</a></li>}
     </ul>
 
-    <hr />
+    <hr data-b />
 
-    <table border="1" cellpadding="4">
+    <table border="1" cellpadding="4" data-b>
       <tbody>
         {settings.email && (
-          <tr>
+          <tr data-b>
             <td>E-mail</td>
             <td><a href={`mailto:${settings.email}`}>{settings.email}</a></td>
           </tr>
         )}
         {socials.map((s) => (
-          <tr>
+          <tr data-b>
             <td>{s.label}</td>
             <td><a href={s.url}>{s.url}</a></td>
           </tr>
@@ -217,7 +257,9 @@ const socials: any[] = settings.socials ?? [];
       </tbody>
     </table>
 
-    <p><button type="button" onclick="location.href='/cv'">Download CV</button> <small>(stylesheet not found, retrying&hellip;)</small></p>
+    <p data-b><button type="button" onclick="location.href='/cv'">Download CV</button> <small>(stylesheet not found, retrying&hellip;)</small></p>
+    </main>
+    </div>
 
     <section class="reel" data-reel aria-label="Projects">
       <div class="reel__bar"><span>projects/ &mdash; {projects.length} items</span><span data-status>loading&hellip;</span></div>
@@ -252,7 +294,7 @@ const socials: any[] = settings.socials ?? [];
         var rand = function (a, b) { return a + Math.random() * (b - a); };
 
         // pictures come in band by band, at uneven speeds
-        tiles.forEach(function (t, i) {
+        var loadTiles = function () { tiles.forEach(function (t, i) {
           var img = t.querySelector('.base');
           if (calm) return;
           var p = 0;
@@ -262,8 +304,8 @@ const socials: any[] = settings.socials ?? [];
             if (p < 100) setTimeout(step, rand(60, 260) + (i % 7) * 30);
           };
           setTimeout(step, 300 + (i % 7) * 140);
-        });
-        setTimeout(function () { status.textContent = '200 OK (styles: 404)'; }, 2400);
+        }); };
+        if (calm) loadTiles();
 
         // glitch bursts: colour split and a torn slice, now and then
         var burst = function (t, strong) {
@@ -353,6 +395,139 @@ const socials: any[] = settings.socials ?? [];
         reel.addEventListener('pointercancel', end);
         // a drag never opens a project
         reel.addEventListener('click', function (e) { if (moved) { e.preventDefault(); moved = false; } }, true);
+
+        // ---------- boot ----------
+        var log = document.querySelector('[data-log]');
+        var spin = document.querySelector('[data-spin]');
+        var head = document.querySelector('[data-thead]');
+        var html = document.documentElement;
+        var blocks = [].slice.call(document.querySelectorAll('[data-b]'));
+        var line = function (txt, cls) {
+          var d = document.createElement('div');
+          if (cls) d.className = cls;
+          d.textContent = txt;
+          log.appendChild(d);
+          while (log.children.length > 60) log.removeChild(log.firstChild);
+        };
+        var spinT = setInterval(function () { spin.textContent = '|/-\\'[(Date.now() / 90 | 0) % 4]; }, 90);
+        var reelIn = function () {
+          html.classList.remove('boot');
+          reel.animate([
+            { transform: 'translateY(102%)' },
+            { transform: 'translateY(38%)', offset: 0.35 },
+            { transform: 'translateY(46%)', offset: 0.42 },
+            { transform: 'translateY(4%)', offset: 0.75 },
+            { transform: 'translateY(0)' }
+          ], { duration: 900, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+          status.textContent = 'loading 7 items…';
+          loadTiles();
+          setTimeout(function () { status.textContent = '200 OK (styles: 404)'; }, 1800);
+          setTimeout(function () { tiles.slice(0, 5).forEach(function (t, i) { setTimeout(function () { burst(t, true); }, i * 90); }); }, 500);
+        };
+        if (calm) {
+          clearInterval(spinT);
+          head.textContent = 'bartocieczek.com (styles: 404)';
+          ['GET / 200', 'GET /_astro/site.css 404', 'render: fallback styles'].forEach(function (t) { line(t, 'dim'); });
+          return;
+        }
+
+        // type a block's text in, with a scrambled edge and a cursor
+        var GL = '!<>-_\\/[]{}=+*^?#01ABCDEFxyz';
+        var typeIn = function (el, done) {
+          var leaves = [];
+          var walk = function (n) {
+            [].slice.call(n.childNodes).forEach(function (c) {
+              if (c.nodeType === 3 && c.textContent.trim()) leaves.push(c);
+              else if (c.nodeType === 1) walk(c);
+            });
+          };
+          walk(el);
+          var texts = leaves.map(function (n) { return n.textContent; });
+          leaves.forEach(function (n) { n.textContent = ''; });
+          el.style.visibility = 'visible';
+          var total = texts.join('').length, i = 0;
+          var inc = Math.max(1, Math.ceil(total / 24)), per = 14;
+          el.classList.add('typing', 'cur');
+          var t = setInterval(function () {
+            i += inc;
+            var left = i;
+            leaves.forEach(function (n, k) {
+              var full = texts[k], take = Math.max(0, Math.min(full.length, left));
+              left -= full.length;
+              var tail = '';
+              if (take < full.length && take > 0) for (var q = 0; q < Math.min(3, full.length - take); q++) tail += GL[(Math.random() * GL.length) | 0];
+              n.textContent = full.slice(0, take) + (take > 0 ? tail : '');
+            });
+            if (i >= total) {
+              clearInterval(t);
+              leaves.forEach(function (n, k) { n.textContent = texts[k]; });
+              el.classList.remove('cur');
+              setTimeout(function () { el.classList.remove('typing'); }, 160);
+              if (done) done();
+            }
+          }, per);
+        };
+
+        var script = [
+          [0, '> curl https://bartocieczek.com', ''],
+          [120, 'resolving host… 76.76.21.21', 'dim'],
+          [140, 'GET / HTTP/2', ''],
+          [180, '200 OK  text/html  27.8 kB', 'ok'],
+          [120, 'GET /_astro/site.css', ''],
+          [380, 'net::ERR_CONNECTION_RESET', 'bad'],
+          [160, 'retry 1/3 /_astro/site.css …', 'dim'],
+          [420, '404 Not Found', 'bad'],
+          [120, 'GET /fonts/PPNeueMontreal-Regular.woff2', ''],
+          [300, 'timeout after 3000ms', 'bad'],
+          [110, 'GET /fonts/EmeritusDisplay.woff2', ''],
+          [260, 'blocked: CORS policy', 'bad'],
+          [130, 'fallback: font-family: Times New Roman', 'dim'],
+          [120, 'retry 2/3 /_astro/site.css …', 'dim'],
+          [380, '404 Not Found', 'bad'],
+          [140, 'sanity.fetch(*[_id == "homePage"])', ''],
+          [260, '→ 7 projects, 7 covers', 'ok'],
+          [120, 'hydrate <Hero/> … skipped (no styles)', 'dim'],
+          [150, 'DOMContentLoaded', 'ok'],
+          [90, 'render: browser defaults', '']
+        ];
+        var buildLines = ['paint <img alt="monogram-b.svg"> … broken', 'paint <h1> Bart Ocieczek', 'paint <p> role', 'paint <p> intro', 'paint <li> ×4', 'paint <hr>', 'paint <table> contacts', 'paint <button> Download CV'];
+        var at = 200;
+        script.forEach(function (s0) {
+          at += s0[0] * 0.62;
+          setTimeout(function () { line(s0[1], s0[2]); }, at);
+        });
+        at += 260;
+        setTimeout(function () {
+          clearInterval(spinT);
+          head.innerHTML = 'Loaded <span class="ok">✓</span> <span class="dim">(styles: 404)</span>';
+          var k = 0;
+          var nextB = function () {
+            if (k >= blocks.length) {
+              line('mount reel: projects/ (7 items)', '');
+              setTimeout(function () { line('ready', 'ok'); reelIn(); }, 260);
+              keepLogging();
+              return;
+            }
+            var b = blocks[k++];
+            if (k - 1 < buildLines.length * 2 && Math.random() < 0.7) line(buildLines[Math.min(buildLines.length - 1, Math.floor((k - 1) / 2))], 'dim');
+            if (b.tagName === 'IMG' || b.tagName === 'HR' || b.tagName === 'TABLE') {
+              b.style.visibility = 'visible';
+              setTimeout(nextB, b.tagName === 'TABLE' ? 20 : 90);
+            } else typeIn(b, function () { setTimeout(nextB, 30); });
+          };
+          nextB();
+        }, at);
+
+        // afterwards the log keeps ticking, slowly
+        var idle = ['retry 3/3 /_astro/site.css … 404', 'heartbeat ok', 'GET /favicon.ico 200', 'prefetch /work', 'prefetch /about-me', 'gc: 2.1 MB freed', 'ws: reconnecting…', 'ws: connected', 'cls: 0.31 (bad)', 'lcp: 2.8 s'];
+        var keepLogging = function () {
+          var n = 0;
+          var go = function () {
+            line(idle[n++ % idle.length], n % 3 ? 'dim' : '');
+            setTimeout(go, rand(1400, 3600));
+          };
+          setTimeout(go, 2000);
+        };
       })();
     </script>
   </body>
