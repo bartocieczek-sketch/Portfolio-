@@ -154,11 +154,13 @@ const socials: any[] = settings.socials ?? [];
         clip-path: inset(0 0 calc(100% - var(--load, 0%)) 0);
       }
       /* colour channels and torn slices for the glitch bursts */
+      /* red alone, then green+blue added on top (screen), each shifted:
+         together they make the full picture with split edges */
       .tile__img .r,
       .tile__img .c {
         opacity: 0;
-        mix-blend-mode: multiply;
       }
+      .tile__img .c { mix-blend-mode: screen; }
       .tile__img .r {
         filter: url(#only-r);
         transform: translateX(var(--rx, 0px));
@@ -180,6 +182,45 @@ const socials: any[] = settings.socials ?? [];
         transform: translateX(var(--sx, 0px));
       }
       .tile.is-glitch .tile__img .s { opacity: 1; }
+
+      /* hover: the picture holds a steady colour split that follows the
+         pointer, two bands keep tearing sideways, a scan bar runs down and
+         the title re-types itself */
+      .tile__img .s2 {
+        opacity: 0;
+        clip-path: inset(var(--st2, 60%) 0 var(--sb2, 30%) 0);
+        transform: translateX(var(--sx2, 0px));
+      }
+      .tile__img::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 18%;
+        z-index: 2;
+        opacity: 0;
+        background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.08) 75%, rgba(255, 255, 255, 0.35) 97%, transparent);
+        mix-blend-mode: screen;
+        pointer-events: none;
+      }
+      .tile.is-hover .tile__img .base { opacity: 0; }
+      .tile.is-hover .tile__img .r,
+      .tile.is-hover .tile__img .c,
+      .tile.is-hover .tile__img .s,
+      .tile.is-hover .tile__img .s2 { opacity: 1; }
+      .tile.is-hover .tile__img::after {
+        opacity: 1;
+        animation: scanbar 0.9s linear infinite;
+      }
+      @keyframes scanbar {
+        from { transform: translateY(-100%); }
+        to { transform: translateY(560%); }
+      }
+      .tile.is-hover .tile__img { outline: 2px solid #0000ee; }
+      .tile.is-hover .tile__cap { color: #551a8b; }
+      .tile__go { display: none; font: 12px 'Courier New', monospace; color: #000; }
+      .tile.is-hover .tile__go { display: inline; }
       .tile__cap {
         font: 15px/1.25 'Times New Roman', Times, serif;
         color: #0000ee;
@@ -272,9 +313,10 @@ const socials: any[] = settings.socials ?? [];
                 <img class="r" src={p.src} alt="" aria-hidden="true" draggable="false" />
                 <img class="c" src={p.src} alt="" aria-hidden="true" draggable="false" />
                 <img class="s" src={p.src} alt="" aria-hidden="true" draggable="false" />
+                <img class="s2" src={p.src} alt="" aria-hidden="true" draggable="false" />
               </span>
               <span class="tile__cap">
-                {p.n} {p.title}
+                {p.n} <span data-title>{p.title}</span> <span class="tile__go">[open &rarr;]</span>
                 <small>{p.tags}{p.year ? ` (${p.year})` : ''}</small>
               </span>
             </a>
@@ -331,7 +373,47 @@ const socials: any[] = settings.socials ?? [];
           };
           setTimeout(loop, 1200);
           tiles.forEach(function (t) {
-            t.addEventListener('pointerenter', function () { burst(t, true); });
+            var tt = t.querySelector('[data-title]'), title = tt.textContent, tear = 0, scr = 0;
+            t.addEventListener('pointerenter', function () {
+              if (dragging) return;
+              hovering = true;
+              t.classList.add('is-hover');
+              // two bands keep tearing while the pointer stays
+              clearInterval(tear);
+              tear = setInterval(function () {
+                var a = rand(5, 70);
+                t.style.setProperty('--st', a + '%');
+                t.style.setProperty('--sb', 100 - a - rand(2, 9) + '%');
+                t.style.setProperty('--sx', rand(-18, 18).toFixed(0) + 'px');
+                var b = rand(10, 85);
+                t.style.setProperty('--st2', b + '%');
+                t.style.setProperty('--sb2', 100 - b - rand(1, 5) + '%');
+                t.style.setProperty('--sx2', rand(-28, 28).toFixed(0) + 'px');
+              }, 80);
+              // the title re-types with scrambled letters
+              clearInterval(scr);
+              var k = 0;
+              scr = setInterval(function () {
+                k += 1;
+                tt.textContent = title.split('').map(function (ch, j) {
+                  return j < k || ch === ' ' ? ch : '!<>-_/[]{}=+*^?#'[(Math.random() * 16) | 0];
+                }).join('');
+                if (k >= title.length) { clearInterval(scr); tt.textContent = title; }
+              }, 28);
+            });
+            t.addEventListener('pointermove', function (e) {
+              var r = t.getBoundingClientRect(), f = (e.clientX - r.left) / r.width - 0.5;
+              t.style.setProperty('--rx', (f * 16).toFixed(1) + 'px');
+              t.style.setProperty('--cx', (-f * 16).toFixed(1) + 'px');
+            });
+            t.addEventListener('pointerleave', function () {
+              hovering = false;
+              clearInterval(tear);
+              clearInterval(scr);
+              tt.textContent = title;
+              t.classList.remove('is-hover');
+              burst(t, false);
+            });
           });
         }
 
@@ -350,13 +432,14 @@ const socials: any[] = settings.socials ?? [];
 
         // the reel drifts on its own; wheel and drag push it, and speed
         // shows as a colour split across the whole strip
-        var x = 0, v = calm ? 0 : -0.5, drift = calm ? 0 : -0.5, dragging = false, sx = 0, lx = 0, lastT = 0, moved = false;
+        var x = 0, v = calm ? 0 : -0.5, drift = calm ? 0 : -0.5, hovering = false, dragging = false, sx = 0, lx = 0, lastT = 0, moved = false;
         var lap = function () { return track.scrollWidth / 2; };
         var frame = function (now) {
           var dt = Math.min(48, now - (lastT || now)) / 16.7;
           lastT = now;
           if (!dragging) {
-            v += (drift - v) * 0.04 * dt;
+            // the drift eases to a stop under the pointer, so a tile can be read and clicked
+            v += ((hovering ? 0 : drift) - v) * (hovering ? 0.08 : 0.04) * dt;
             x += v * dt;
           }
           var L = lap();
