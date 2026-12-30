@@ -1,0 +1,359 @@
+---
+// Variant: the portfolio as if its styles never loaded. Browser defaults
+// (Times, blue links, bullets, a broken image), with the projects in a
+// glitching carousel along the bottom.
+import { HOME_QUERY, SETTINGS_QUERY, urlFor } from '../lib/sanity';
+import { load } from '../lib/load';
+
+const [home, settings] = await Promise.all([load(Astro.locals, HOME_QUERY), load(Astro.locals, SETTINGS_QUERY)]);
+if (!home || !settings) return new Response('Content not found', { status: 500 });
+
+// biome-ignore lint/suspicious/noExplicitAny: GROQ projection
+const projects: any[] = (home.projects ?? []).filter(Boolean).map((p: any, i: number) => ({
+  n: String(i + 1).padStart(2, '0'),
+  title: p.cardTitle || p.title,
+  tags: (p.cardTags ?? []).map((t: string) => t.replace(/,\s*$/, '')).join(', '),
+  year: p.year,
+  href: `/${p.slug}`,
+  src: p.cover ? urlFor(p.cover).width(720).height(900).fit('crop').quality(78).url() : '',
+}));
+// biome-ignore lint/suspicious/noExplicitAny: settings shape
+const socials: any[] = settings.socials ?? [];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Bart Ocieczek</title>
+    <style is:global>
+      /* nothing here on purpose: the page wears the browser's own defaults.
+         Only the carousel and the glitches are styled. */
+      body {
+        margin: 8px;
+        padding-bottom: calc(46vh + 24px);
+      }
+      a:link { color: #0000ee; }
+      a:visited { color: #551a8b; }
+
+      /* font swap flicker, like a stylesheet that keeps failing to load */
+      .fout { display: inline-block; }
+      .fout.f1 { font-family: 'Courier New', Courier, monospace; }
+      .fout.f2 { font-family: Arial, Helvetica, sans-serif; }
+      .fout.f3 { font-family: Georgia, serif; font-style: italic; }
+
+      .err {
+        font: 13px/1.4 'Courier New', Courier, monospace;
+        color: #b00;
+      }
+
+      /* ---------- carousel ---------- */
+      .reel {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 46vh;
+        border-top: 1px solid #000;
+        background: #fff;
+        overflow: hidden;
+        cursor: grab;
+        touch-action: pan-y;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .reel.drag { cursor: grabbing; }
+      .reel__bar {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        z-index: 3;
+        display: flex;
+        justify-content: space-between;
+        padding: 4px 8px;
+        font: 12px/1.4 'Courier New', Courier, monospace;
+        background: #fff;
+        border-bottom: 1px dashed #999;
+      }
+      .reel__track {
+        position: absolute;
+        left: 0;
+        top: 34px;
+        bottom: 10px;
+        display: flex;
+        gap: 18px;
+        padding: 0 9px;
+        will-change: transform;
+      }
+      .tile {
+        flex: none;
+        width: calc((46vh - 92px) * 0.8);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        text-decoration: none;
+      }
+      .tile__img {
+        position: relative;
+        flex: 1;
+        overflow: hidden;
+        background: repeating-linear-gradient(0deg, #ececec 0 2px, #f6f6f6 2px 4px);
+        outline: 1px solid #000;
+      }
+      .tile__img img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        pointer-events: none;
+      }
+      /* the picture "arrives" in bands, top to bottom, like a slow line */
+      .tile__img .base {
+        clip-path: inset(0 0 calc(100% - var(--load, 0%)) 0);
+      }
+      /* colour channels and torn slices for the glitch bursts */
+      .tile__img .r,
+      .tile__img .c {
+        opacity: 0;
+        mix-blend-mode: multiply;
+      }
+      .tile__img .r {
+        filter: url(#only-r);
+        transform: translateX(var(--rx, 0px));
+      }
+      .tile__img .c {
+        filter: url(#only-gb);
+        transform: translateX(var(--cx, 0px));
+      }
+      .tile.is-glitch .tile__img .r,
+      .tile.is-glitch .tile__img .c {
+        opacity: 1;
+      }
+      .tile.is-glitch .tile__img .base {
+        opacity: 0;
+      }
+      .tile__img .s {
+        opacity: 0;
+        clip-path: inset(var(--st, 40%) 0 var(--sb, 40%) 0);
+        transform: translateX(var(--sx, 0px));
+      }
+      .tile.is-glitch .tile__img .s { opacity: 1; }
+      .tile__cap {
+        font: 15px/1.25 'Times New Roman', Times, serif;
+        color: #0000ee;
+        text-decoration: underline;
+        max-width: 100%;
+      }
+      .tile__cap,
+      .tile__cap small {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .tile__cap small {
+        display: block;
+        color: #000;
+        text-decoration: none;
+        font-size: 12px;
+      }
+      .tile.is-glitch .tile__cap { text-shadow: 2px 0 #f00, -2px 0 #0ff; }
+      @media (hover: hover) and (pointer: fine) {
+        .tile:hover .tile__cap { color: #551a8b; }
+      }
+      .scan {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.04) 0 1px, transparent 1px 3px);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .tile__img .base { clip-path: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <filter id="only-r"><feColorMatrix type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" /></filter>
+      <filter id="only-gb"><feColorMatrix type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" /></filter>
+    </svg>
+
+    <p class="err" data-err>Failed to load resource: /_astro/site.css (net::ERR_CONNECTION_RESET)</p>
+
+    <img src="/img/monogram-b.svg" alt="monogram-b.svg" width="170" height="48" />
+
+    <h1><span class="fout" data-fout>Bart</span> <span class="fout" data-fout>Ocieczek</span></h1>
+    <p><b>{settings.role || 'Designer & Framer Developer'}</b></p>
+    {home.heroText && <p data-fout-p>{home.heroText}</p>}
+
+    <ul>
+      <li><a href="/work">Grid</a></li>
+      <li><a href="/about-me">About me</a></li>
+      <li><a href="/cv">CV</a></li>
+      {settings.callUrl && <li><a href={settings.callUrl}>Let's cooperate</a></li>}
+    </ul>
+
+    <hr />
+
+    <table border="1" cellpadding="4">
+      <tbody>
+        {settings.email && (
+          <tr>
+            <td>E-mail</td>
+            <td><a href={`mailto:${settings.email}`}>{settings.email}</a></td>
+          </tr>
+        )}
+        {socials.map((s) => (
+          <tr>
+            <td>{s.label}</td>
+            <td><a href={s.url}>{s.url}</a></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+
+    <p><button type="button" onclick="location.href='/cv'">Download CV</button> <small>(stylesheet not found, retrying&hellip;)</small></p>
+
+    <section class="reel" data-reel aria-label="Projects">
+      <div class="reel__bar"><span>projects/ &mdash; {projects.length} items</span><span data-status>loading&hellip;</span></div>
+      <div class="reel__track" data-track>
+        {[0, 1].map((lap) =>
+          projects.map((p) => (
+            <a class="tile" href={p.href} data-tile tabindex={lap ? -1 : undefined} aria-hidden={lap ? 'true' : undefined} draggable="false">
+              <span class="tile__img">
+                <img class="base" src={p.src} alt={p.title} loading="eager" decoding="async" draggable="false" />
+                <img class="r" src={p.src} alt="" aria-hidden="true" draggable="false" />
+                <img class="c" src={p.src} alt="" aria-hidden="true" draggable="false" />
+                <img class="s" src={p.src} alt="" aria-hidden="true" draggable="false" />
+              </span>
+              <span class="tile__cap">
+                {p.n} {p.title}
+                <small>{p.tags}{p.year ? ` (${p.year})` : ''}</small>
+              </span>
+            </a>
+          )),
+        )}
+      </div>
+      <div class="scan"></div>
+    </section>
+
+    <script is:inline>
+      (function () {
+        var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var reel = document.querySelector('[data-reel]');
+        var track = document.querySelector('[data-track]');
+        var tiles = [].slice.call(document.querySelectorAll('[data-tile]'));
+        var status = document.querySelector('[data-status]');
+        var rand = function (a, b) { return a + Math.random() * (b - a); };
+
+        // pictures come in band by band, at uneven speeds
+        tiles.forEach(function (t, i) {
+          var img = t.querySelector('.base');
+          if (calm) return;
+          var p = 0;
+          var step = function () {
+            p = Math.min(100, p + rand(4, 22));
+            img.style.setProperty('--load', p + '%');
+            if (p < 100) setTimeout(step, rand(60, 260) + (i % 7) * 30);
+          };
+          setTimeout(step, 300 + (i % 7) * 140);
+        });
+        setTimeout(function () { status.textContent = '200 OK (styles: 404)'; }, 2400);
+
+        // glitch bursts: colour split and a torn slice, now and then
+        var burst = function (t, strong) {
+          var k = strong ? 2.2 : 1;
+          t.style.setProperty('--rx', (rand(-6, 6) * k).toFixed(1) + 'px');
+          t.style.setProperty('--cx', (rand(-6, 6) * k).toFixed(1) + 'px');
+          var top = rand(5, 80);
+          t.style.setProperty('--st', top + '%');
+          t.style.setProperty('--sb', 100 - top - rand(3, 16) + '%');
+          t.style.setProperty('--sx', (rand(-30, 30) * k).toFixed(0) + 'px');
+          t.classList.add('is-glitch');
+          setTimeout(function () {
+            t.style.setProperty('--sx', (rand(-12, 12) * k).toFixed(0) + 'px');
+          }, 50);
+          setTimeout(function () { t.classList.remove('is-glitch'); }, rand(90, 220));
+        };
+        if (!calm) {
+          var loop = function () {
+            var t = tiles[Math.floor(Math.random() * tiles.length)];
+            burst(t, false);
+            if (Math.random() < 0.3) setTimeout(function () { burst(t, false); }, 120);
+            setTimeout(loop, rand(250, 900));
+          };
+          setTimeout(loop, 1200);
+          tiles.forEach(function (t) {
+            t.addEventListener('pointerenter', function () { burst(t, true); });
+          });
+        }
+
+        // the heading keeps swapping fallback fonts for a frame
+        var fouts = [].slice.call(document.querySelectorAll('[data-fout]'));
+        if (!calm) {
+          var swap = function () {
+            var f = fouts[Math.floor(Math.random() * fouts.length)];
+            var c = 'f' + (1 + Math.floor(Math.random() * 3));
+            f.classList.add(c);
+            setTimeout(function () { f.classList.remove(c); }, rand(60, 180));
+            setTimeout(swap, rand(700, 2600));
+          };
+          setTimeout(swap, 900);
+        }
+
+        // the reel drifts on its own; wheel and drag push it, and speed
+        // shows as a colour split across the whole strip
+        var x = 0, v = calm ? 0 : -0.5, drift = calm ? 0 : -0.5, dragging = false, sx = 0, lx = 0, lastT = 0, moved = false;
+        var lap = function () { return track.scrollWidth / 2; };
+        var frame = function (now) {
+          var dt = Math.min(48, now - (lastT || now)) / 16.7;
+          lastT = now;
+          if (!dragging) {
+            v += (drift - v) * 0.04 * dt;
+            x += v * dt;
+          }
+          var L = lap();
+          if (x < -L) x += L;
+          if (x > 0) x -= L;
+          track.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)';
+          var sp = Math.abs(v);
+          track.style.filter = sp > 6 && !calm ? 'drop-shadow(' + Math.min(6, sp / 4).toFixed(1) + 'px 0 0 rgba(255,0,0,.55)) drop-shadow(' + (-Math.min(6, sp / 4)).toFixed(1) + 'px 0 0 rgba(0,255,255,.55))' : '';
+          if (sp > 14 && !calm && Math.random() < 0.25) burst(tiles[Math.floor(Math.random() * tiles.length)], true);
+          requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
+        reel.addEventListener('wheel', function (e) {
+          var d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+          v -= d * 0.08;
+          v = Math.max(-60, Math.min(60, v));
+          e.preventDefault();
+        }, { passive: false });
+        reel.addEventListener('pointerdown', function (e) {
+          dragging = true; moved = false; sx = lx = e.clientX;
+        });
+        reel.addEventListener('pointermove', function (e) {
+          if (!dragging) return;
+          var dx = e.clientX - lx;
+          lx = e.clientX;
+          if (!moved && Math.abs(e.clientX - sx) > 5) {
+            moved = true;
+            reel.setPointerCapture(e.pointerId);
+            reel.classList.add('drag');
+          }
+          x += dx;
+          v = dx;
+        });
+        var end = function () { dragging = false; reel.classList.remove('drag'); };
+        reel.addEventListener('pointerup', end);
+        reel.addEventListener('pointercancel', end);
+        // a drag never opens a project
+        reel.addEventListener('click', function (e) { if (moved) { e.preventDefault(); moved = false; } }, true);
+      })();
+    </script>
+  </body>
+</html>
